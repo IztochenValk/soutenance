@@ -1,0 +1,3084 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiblioSpace — Soutenance Florian Chague</title>
+
+<!-- Coloration syntaxique pour le #code-modal (clic sur les cards Sécurité) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-dark.min.css">
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/java.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/languages/yaml.min.js"></script>
+
+<style>
+  /* =====================================================================
+     RESET + BASE
+     ===================================================================== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0b1020;
+    --bg-elev: #131a2e;
+    --bg-card: #1a2240;
+    --bg-overlay: rgba(11, 16, 32, 0.92);
+    --fg: #e2e8f0;
+    --fg-muted: #94a3b8;
+    --fg-dim: #64748b;
+    --orange: #fb7113;
+    --cyan: #22d3ee;
+    --red: #ef4444;
+    --purple: #a78bfa;
+    --green: #4ade80;
+    --yellow: #fbbf24;
+    --border: #2a3554;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  /* =====================================================================
+     SLIDE CONTAINER
+     ===================================================================== */
+  #slide-container {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 80px 120px 80px;
+    background: radial-gradient(ellipse at top left, #1a2240 0%, #0b1020 60%);
+  }
+
+  .slide {
+    width: 100%;
+    max-width: 1400px;
+    animation: fadeIn 350ms ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =====================================================================
+     TYPOGRAPHIE GLOBALE
+     ===================================================================== */
+  h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+    padding-bottom: 14px;
+    border-bottom: 3px solid var(--orange);
+    display: inline-block;
+  }
+  h3 {
+    font-size: 24px;
+    color: var(--cyan);
+    font-weight: 600;
+    margin: 24px 0 12px;
+  }
+  p, li { font-size: 22px; line-height: 1.55; }
+  ul, ol { padding-left: 28px; }
+  li { margin-bottom: 8px; }
+  strong { color: var(--orange); font-weight: 700; }
+  em { color: var(--cyan); font-style: normal; }
+  code {
+    background: var(--bg-card);
+    color: var(--cyan);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+    font-size: 0.9em;
+  }
+  pre {
+    background: var(--bg-card);
+    border-left: 4px solid var(--orange);
+    border-radius: 6px;
+    padding: 20px 24px;
+    font-size: 16px;
+    font-family: 'JetBrains Mono', 'Cascadia Code', monospace;
+    overflow-x: auto;
+    line-height: 1.5;
+    color: var(--fg);
+  }
+  pre code { background: transparent; padding: 0; color: var(--fg); }
+  blockquote {
+    border-left: 4px solid var(--cyan);
+    padding: 4px 0 4px 20px;
+    margin: 16px 0;
+    color: var(--fg-muted);
+    font-style: italic;
+    font-size: 22px;
+  }
+
+  /* =====================================================================
+     COMPOSANTS
+     ===================================================================== */
+
+  /* Slide TITRE */
+  .slide.title-slide {
+    text-align: center;
+    background: transparent;
+  }
+  .slide.title-slide h1 {
+    font-size: 96px;
+    background: linear-gradient(135deg, #fb7113 0%, #ef4444 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 24px;
+  }
+  .slide.title-slide .subtitle {
+    font-size: 28px;
+    color: var(--fg-muted);
+    margin-bottom: 50px;
+  }
+  .slide.title-slide .meta {
+    font-size: 20px;
+    color: var(--fg-dim);
+    line-height: 1.8;
+  }
+
+  /* Slide DIVIDER (séparateur de partie) */
+  .slide.divider-slide {
+    text-align: center;
+  }
+  .slide.divider-slide .part-num {
+    font-size: 18px;
+    color: var(--orange);
+    text-transform: uppercase;
+    letter-spacing: 0.35em;
+    margin-bottom: 24px;
+  }
+  .slide.divider-slide h1 {
+    font-size: 80px;
+    margin-bottom: 28px;
+  }
+  .slide.divider-slide .part-desc {
+    font-size: 24px;
+    color: var(--fg-muted);
+    max-width: 900px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+  .slide.divider-slide.cyan h1 { color: var(--cyan); }
+  .slide.divider-slide.red h1 { color: var(--red); }
+  .slide.divider-slide.purple h1 { color: var(--purple); }
+
+  /* Banner "Partie X" en haut du 1er slide de chaque partie
+     (remplace les anciennes slides divider plein écran) */
+  .part-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 14px 4px 12px;
+    border-radius: 0 6px 6px 0;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    margin: -10px 0 14px 0;
+  }
+  .part-banner .part-num-inline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    opacity: 0.75;
+    letter-spacing: 0.1em;
+  }
+  .part-banner.cyan   { background: rgba(0, 229, 255, 0.10); color: var(--cyan);   border-left: 3px solid var(--cyan); }
+  .part-banner.red    { background: rgba(239,  68,  68, 0.10); color: var(--red);    border-left: 3px solid var(--red); }
+  .part-banner.purple { background: rgba(168,  85, 247, 0.10); color: var(--purple); border-left: 3px solid var(--purple); }
+
+  /* Cartes */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+  }
+  .card .label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--orange);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .card .value {
+    font-size: 22px;
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  /* =====================================================================
+     Cards cliquables (sécurité) → ouvrent #code-modal
+     ===================================================================== */
+  .card.has-tooltip {
+    position: relative;
+    cursor: pointer;
+    transition: border-color 200ms ease, box-shadow 200ms ease, transform 120ms ease;
+  }
+  .card.has-tooltip:hover {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.18), 0 8px 24px rgba(0, 0, 0, 0.45);
+    transform: translateY(-1px);
+  }
+  .card.has-tooltip::after {
+    content: "🔍 voir le code";
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    font-size: 10.5px;
+    color: var(--fg-muted);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    opacity: 0.7;
+    transition: opacity 200ms ease, color 200ms ease;
+  }
+  .card.has-tooltip:hover::after {
+    opacity: 1;
+    color: var(--cyan);
+  }
+
+  /* =====================================================================
+     #code-modal — affiche un extrait de code en grand, plein écran
+     ===================================================================== */
+  #code-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 12, 24, 0.92);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 40px;
+    animation: codeModalFadeIn 180ms ease;
+  }
+  #code-modal.hidden { display: none; }
+  @keyframes codeModalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  #code-modal .code-modal-box {
+    background: #0b1428;
+    border: 1px solid var(--cyan);
+    border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+    max-width: 1100px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #code-modal .code-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(0, 229, 255, 0.06), transparent);
+  }
+  #code-modal .code-modal-title {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--fg);
+    letter-spacing: 0.02em;
+  }
+  #code-modal .code-modal-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--cyan);
+    margin-left: 12px;
+  }
+  #code-modal .code-modal-close {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--fg);
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+  #code-modal .code-modal-close:hover {
+    border-color: var(--cyan);
+    background: rgba(0, 229, 255, 0.08);
+  }
+  #code-modal pre.code-modal-body {
+    margin: 0;
+    padding: 24px 30px;
+    background: transparent;
+    border: none;
+    overflow: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    line-height: 1.55;
+    color: var(--fg);
+    white-space: pre;
+    flex: 1;
+  }
+  /* On force highlight.js à respecter notre fond + notre police ;
+     atom-one-dark applique un background propre sur .hljs qu'on neutralise. */
+  #code-modal pre.code-modal-body code.hljs,
+  #code-modal pre.code-modal-body code {
+    background: transparent !important;
+    padding: 0 !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: inherit !important;
+    color: var(--fg);
+  }
+  /* Petits ajustements pour matcher la palette du deck */
+  #code-modal .hljs-comment,
+  #code-modal .hljs-quote { color: #6b7e9c; font-style: italic; }
+  #code-modal .hljs-keyword,
+  #code-modal .hljs-selector-tag,
+  #code-modal .hljs-built_in { color: var(--orange); }
+  #code-modal .hljs-string,
+  #code-modal .hljs-attr { color: #98c379; }
+  #code-modal .hljs-number,
+  #code-modal .hljs-literal { color: var(--yellow); }
+  #code-modal .hljs-meta,
+  #code-modal .hljs-symbol { color: var(--cyan); }
+  #code-modal .hljs-title,
+  #code-modal .hljs-class .hljs-title,
+  #code-modal .hljs-type { color: #e5c07b; }
+  #code-modal .hljs-variable,
+  #code-modal .hljs-name { color: #e06c75; }
+  #code-modal kbd {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--fg);
+  }
+  #code-modal .code-modal-footer {
+    padding: 10px 22px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--fg-muted);
+    text-align: right;
+  }
+
+  /* Placeholder pour screenshots */
+  .placeholder {
+    background: var(--bg-card);
+    border: 2px dashed var(--orange);
+    border-radius: 10px;
+    padding: 50px 30px;
+    text-align: center;
+    color: var(--fg-muted);
+    font-style: italic;
+    margin: 16px 0;
+    font-size: 16px;
+  }
+  .placeholder::before {
+    content: "🖼";
+    font-size: 32px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  /* Badges */
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .badge {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 15px;
+    color: var(--fg);
+  }
+  .badge.orange { border-color: var(--orange); color: var(--orange); }
+  .badge.cyan { border-color: var(--cyan); color: var(--cyan); }
+  .badge.red { border-color: var(--red); color: var(--red); }
+  .badge.green { border-color: var(--green); color: var(--green); }
+
+  /* Tag inline */
+  .tag {
+    display: inline-block;
+    background: rgba(251, 113, 19, 0.15);
+    color: var(--orange);
+    border: 1px solid var(--orange);
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* Layout 2 colonnes */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 16px;
+  }
+  .cols.with-image { grid-template-columns: 1fr 1fr; }
+
+  /* Tableaux */
+  table {
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 18px;
+    width: 100%;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    text-align: left;
+  }
+  th {
+    background: var(--bg-card);
+    color: var(--orange);
+    font-weight: 700;
+  }
+
+  /* =====================================================================
+     TIMER PANEL (overlay coin haut-droite)
+     ===================================================================== */
+  #timer-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--bg-overlay);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    min-width: 260px;
+    z-index: 100;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    user-select: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  #timer-panel.dragging {
+    cursor: grabbing;
+    opacity: 0.85;
+    transition: none;
+  }
+  #timer-panel .drag-handle {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    opacity: 0.7;
+  }
+  #timer-panel:hover .drag-handle {
+    background: var(--fg-muted);
+    opacity: 1;
+  }
+  #timer-panel .total {
+    font-size: 36px;
+    font-weight: 800;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--fg);
+    line-height: 1;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+  #timer-panel .total.paused { color: var(--fg-dim); }
+  #timer-panel .slide-info {
+    font-size: 13px;
+    color: var(--fg-muted);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #timer-panel .slide-info b {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  #timer-panel .target-info {
+    font-size: 13px;
+    color: var(--fg-muted);
+    margin-bottom: 10px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  #timer-panel .progress {
+    height: 4px;
+    background: var(--bg-card);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  #timer-panel .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--cyan));
+    transition: width 200ms ease;
+  }
+  #timer-panel .status {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-align: center;
+  }
+  #timer-panel .status.ontime { background: rgba(74, 222, 128, 0.15); color: var(--green); border: 1px solid var(--green); }
+  #timer-panel .status.ahead { background: rgba(34, 211, 238, 0.15); color: var(--cyan); border: 1px solid var(--cyan); }
+  #timer-panel .status.behind-mild { background: rgba(251, 191, 36, 0.15); color: var(--yellow); border: 1px solid var(--yellow); }
+  #timer-panel .status.behind-bad { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid var(--red); }
+  #timer-panel .status.idle { background: var(--bg-card); color: var(--fg-muted); border: 1px solid var(--border); }
+  #timer-panel .controls {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--fg-dim);
+  }
+  #timer-panel kbd {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--fg);
+  }
+
+  /* =====================================================================
+     NOTES PANEL (overlay bas)
+     ===================================================================== */
+  #notes-panel {
+    position: fixed;
+    bottom: 60px;
+    left: 20px;
+    right: 20px;
+    max-height: 200px;
+    background: var(--bg-overlay);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    z-index: 90;
+    overflow-y: auto;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+  #notes-panel.hidden { display: none; }
+  #notes-panel h4 {
+    color: var(--orange);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  #notes-panel ul { padding-left: 22px; }
+  #notes-panel li { font-size: 16px; margin-bottom: 4px; color: var(--fg); }
+
+  /* =====================================================================
+     FOOTER : PROGRESS BAR + COUNTER
+     ===================================================================== */
+  #footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 36px;
+    background: var(--bg-overlay);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 16px;
+    z-index: 80;
+    font-size: 13px;
+    color: var(--fg-muted);
+  }
+  #footer .counter {
+    color: var(--fg);
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    min-width: 80px;
+  }
+  #footer .deck-progress {
+    flex: 1;
+    height: 4px;
+    background: var(--bg-card);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  #footer .deck-progress-fill {
+    height: 100%;
+    background: var(--orange);
+    transition: width 250ms ease;
+  }
+  #footer .title-current {
+    color: var(--fg-muted);
+    font-size: 13px;
+    max-width: 40%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #footer .shortcuts-hint {
+    color: var(--fg-dim);
+    font-size: 12px;
+  }
+
+  /* =====================================================================
+     ZOOMABLE IMAGES + ZOOM MODAL (cliquez sur une image .zoomable)
+     ===================================================================== */
+  /* Toutes les images zoomables ont un sizing systématique :
+     hauteur plafonnée pour que la slide reste équilibrée, largeur fluide,
+     et object-fit:contain pour ne jamais déformer (utile pour les diagrammes).
+     Les `style="max-height:300px"` inline qui traînent encore dans les slides
+     sont devenus redondants — ils ne nuisent pas, mais peuvent être retirés. */
+  img.zoomable {
+    cursor: zoom-in;
+    transition: opacity 200ms, transform 200ms;
+    display: block;
+    max-width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    margin: 0 auto;             /* centrage horizontal dans la colonne */
+    border-radius: 8px;
+    /* Empêche le drag-and-drop natif des images sur les slides.
+       Combiné avec l'attribut HTML draggable="false" et le dragstart
+       preventDefault au niveau document, on bétonne contre tous les
+       comportements ghost-drag de Chrome / Firefox / Safari / Edge. */
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
+    user-drag: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none; /* iOS Safari */
+  }
+  img.zoomable:hover { opacity: 0.85; }
+
+  /* Override quand on est en plein écran (zoom modal) : on retire les contraintes
+     de la classe zoomable pour laisser le user zoomer librement. */
+  #zoom-modal img.zoomable,
+  #zoom-modal #zoom-img {
+    max-height: 95vh;
+    object-fit: initial;
+  }
+
+  #zoom-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 300;
+    overflow: hidden;
+  }
+  #zoom-modal.hidden { display: none; }
+
+  #zoom-modal .zoom-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+  }
+  #zoom-modal.dragging .zoom-stage { cursor: grabbing; }
+
+  #zoom-img {
+    max-width: 95vw;
+    max-height: 95vh;
+    transform-origin: 0 0;
+    transition: transform 80ms ease-out;
+    user-select: none;
+    -webkit-user-drag: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    pointer-events: none; /* la cible des events = .zoom-stage */
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    border-radius: 6px;
+  }
+
+  /* Overlays informatifs (indicateur de zoom + hint) : pointer-events:none
+     pour que les clics passent à travers vers .zoom-stage et déclenchent
+     correctement le pan. Sinon, cliquer accidentellement sur l'indicateur
+     ou la hint bar interromprait le drag. */
+  #zoom-scale-indicator,
+  #zoom-hint {
+    pointer-events: none;
+  }
+  /* Les boutons restent cliquables, eux */
+  #zoom-controls,
+  #zoom-controls button {
+    pointer-events: auto;
+  }
+  #zoom-modal.no-transition #zoom-img { transition: none; }
+
+  #zoom-controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 310;
+  }
+  #zoom-controls button {
+    background: var(--bg-overlay);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    color: var(--fg);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: background 150ms;
+  }
+  #zoom-controls button:hover { background: var(--bg-card); }
+  #zoom-controls button.close { color: var(--red); border-color: var(--red); }
+
+  #zoom-hint {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--fg-muted);
+    font-size: 13px;
+    background: var(--bg-overlay);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    z-index: 310;
+    font-family: 'Inter', sans-serif;
+  }
+  #zoom-hint kbd {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--fg);
+  }
+
+  #zoom-scale-indicator {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: var(--bg-overlay);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: var(--fg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 310;
+  }
+
+  /* =====================================================================
+     MODAL HELP
+     ===================================================================== */
+  #help-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #help-modal.hidden { display: none; }
+  #help-modal .content {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px 40px;
+    max-width: 560px;
+    color: var(--fg);
+  }
+  #help-modal h3 {
+    color: var(--orange);
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+  #help-modal table { font-size: 16px; }
+  #help-modal th, #help-modal td { font-size: 15px; padding: 8px 12px; }
+  #help-modal kbd {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--fg);
+  }
+  #help-modal .close-hint {
+    margin-top: 16px;
+    text-align: center;
+    color: var(--fg-dim);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<main id="slide-container">
+  <div class="slide" id="slide"></div>
+</main>
+
+<aside id="timer-panel">
+  <div class="drag-handle" title="Glisser pour déplacer"></div>
+  <div class="total" id="timer-total">00:00</div>
+  <div class="slide-info">
+    <span>Slide <b id="timer-slide-num">1</b>/<b id="timer-slide-total">30</b></span>
+    <span><b id="timer-slide-elapsed">0:00</b></span>
+  </div>
+  <div class="target-info">Cible : <span id="timer-slide-target">0:30</span></div>
+  <div class="progress"><div class="progress-fill" id="timer-progress-fill"></div></div>
+  <div class="status idle" id="timer-status">En attente — appuyez sur T</div>
+  <div class="controls">
+    <kbd>T</kbd> start/pause · <kbd>R</kbd> reset · <kbd>N</kbd> notes · <kbd>?</kbd> aide
+  </div>
+</aside>
+
+<aside id="notes-panel" class="hidden">
+  <h4>Speaker notes</h4>
+  <ul id="notes-list"></ul>
+</aside>
+
+<footer id="footer">
+  <div class="counter" id="footer-counter">1 / 30</div>
+  <div class="deck-progress"><div class="deck-progress-fill" id="deck-progress-fill"></div></div>
+  <div class="title-current" id="footer-title">—</div>
+  <div class="shortcuts-hint">← → Espace · F plein écran · ? aide</div>
+</footer>
+
+<div id="zoom-modal" class="hidden">
+  <div class="zoom-stage" id="zoom-stage">
+    <img id="zoom-img" alt="Diagramme en plein écran" draggable="false" />
+  </div>
+  <div id="zoom-scale-indicator">100%</div>
+  <div id="zoom-controls">
+    <button id="zoom-fit" type="button">Ajuster</button>
+    <button id="zoom-close" class="close" type="button">Fermer ✕</button>
+  </div>
+  <div id="zoom-hint">
+    <kbd>Molette</kbd> zoomer · <kbd>Clic-glisser</kbd> déplacer · <kbd>+</kbd> <kbd>−</kbd> zoom · <kbd>0</kbd> ajuster · <kbd>Esc</kbd> fermer
+  </div>
+</div>
+
+<div id="code-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="code-modal-title">
+  <div class="code-modal-box">
+    <header class="code-modal-header">
+      <div>
+        <span id="code-modal-title" class="code-modal-title">Extrait de code</span>
+        <span id="code-modal-subtitle" class="code-modal-subtitle"></span>
+      </div>
+      <button type="button" class="code-modal-close" id="code-modal-close" aria-label="Fermer">✕</button>
+    </header>
+    <pre class="code-modal-body" id="code-modal-body"></pre>
+    <div class="code-modal-footer">
+      <kbd>Esc</kbd> ou clic en dehors pour fermer
+    </div>
+  </div>
+</div>
+
+<div id="help-modal" class="hidden">
+  <div class="content">
+    <h3>Raccourcis clavier</h3>
+    <table>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Espace</kbd></td><td>Naviguer entre slides</td></tr>
+      <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Première / dernière slide</td></tr>
+      <tr><td><kbd>T</kbd></td><td>Démarrer / mettre en pause le chrono</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Remettre le chrono à zéro</td></tr>
+      <tr><td><kbd>N</kbd></td><td>Afficher / cacher les notes</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Mode plein écran</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Cette aide</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Fermer aide / plein écran / zoom</td></tr>
+    </table>
+
+    <h3 style="margin-top: 24px; color: var(--cyan); font-size: 18px;">Zoom sur les diagrammes</h3>
+    <table>
+      <tr><td><kbd>Clic</kbd> sur image</td><td>Ouvre le mode zoom plein écran</td></tr>
+      <tr><td><kbd>Molette</kbd></td><td>Zoom avant / arrière (centré sur le curseur)</td></tr>
+      <tr><td><kbd>Clic-glisser</kbd></td><td>Déplacer dans l'image</td></tr>
+      <tr><td><kbd>+</kbd> <kbd>−</kbd></td><td>Zoom au centre</td></tr>
+      <tr><td><kbd>0</kbd></td><td>Réinitialiser le zoom (ajuster à l'écran)</td></tr>
+    </table>
+    <p style="margin-top: 16px; font-size: 14px; color: var(--fg-muted);">
+      💡 Pour rendre une image zoomable, ajoute la classe <code>zoomable</code> :<br>
+      <code>&lt;img class="zoomable" src="diagramme.png" alt="..."&gt;</code>
+    </p>
+
+    <div class="close-hint">Appuyez sur <kbd>?</kbd> ou <kbd>Esc</kbd> pour fermer</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   DONNÉES DES SLIDES
+   ============================================================================ */
+const SLIDES = [
+  {
+    type: 'title', targetSec: 30,
+    title: 'BiblioSpace',
+    html: `
+      <h1>BiblioSpace</h1>
+      <div class="subtitle">Mémoire de soutenance — Concepteur Développeur d'Applications</div>
+      <div class="meta">
+        <strong>Florian Chague</strong> · Promotion 2025-2026<br>
+        ADRAR Ramonville-Saint-Agne<br>
+        Mai 2026
+      </div>`,
+    notes: ['Se présenter calmement', 'Annoncer les deux volets : stage + projet', 'Mentionner durée approx et invitation aux questions']
+  },
+  {
+    type: 'content', targetSec: 30,
+    title: 'Au programme',
+    html: `
+      <h2>Au programme</h2>
+      <div class="card-grid">
+        <div class="card"><div class="label">🇬🇧 Ouverture</div><div class="value">Overview in English</div></div>
+        <div class="card"><div class="label">Partie 1</div><div class="value">Stage en entreprise</div></div>
+        <div class="card"><div class="label">Partie 2</div><div class="value">Projet BiblioSpace</div></div>
+        <div class="card"><div class="label">Partie 3</div><div class="value">Bilan & ouverture</div></div>
+      </div>
+      <p style="margin-top:24px;"><span class="tag">Durée</span> ~40 min de présentation + entretien technique</p>`,
+    notes: ['Annoncer la structure clairement', 'Insister sur les 4 parties']
+  },
+  {
+    type: 'content', targetSec: 180,
+    title: 'In English — 3-minute overview',
+    html: `
+      <h2>🇬🇧 In English — 3-minute overview</h2>
+      <p style="color: var(--fg-muted); margin-bottom: 20px;">Quick overview of the year at ADRAR — internship and capstone — before continuing in French.</p>
+
+      <div class="cols">
+        <div>
+          <h3>Internship · ~1 min</h3>
+          <ul style="font-size: 19px;">
+            <li>Bilingual FR-BG WordPress site, SEO, custom snippets</li>
+            <li>Full migration to <strong>AssoConnect</strong> (SaaS)</li>
+            <li>DNS transfer, training of non-technical team</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Capstone — BiblioSpace · ~1 min</h3>
+          <ul style="font-size: 19px;">
+            <li>Spring Boot 4 + Java 17, Nuxt 4 + TypeScript</li>
+            <li>Stateless JWT (RSA), BCrypt, Tika MIME</li>
+            <li>Cypress E2E, Docker, GitHub Actions CI/CD</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-top: 20px;">Three achievements · ~1 min</h3>
+      <ol style="font-size: 19px;">
+        <li>Fully automated <strong>CI/CD pipeline</strong> — fix to prod in under 5 min</li>
+        <li>Unified <strong>error contract</strong>, 4-level priority cascade (back ↔ front)</li>
+        <li>Strict <strong>testability discipline</strong> at 3 levels (unit, integration, E2E)</li>
+      </ol>
+
+      <p style="margin-top: 16px; color: var(--fg-muted); font-style: italic; font-size: 17px;">📝 Full English speech in speaker notes — press <kbd style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; font-family: 'JetBrains Mono', monospace; font-size: 14px;">N</kbd> to display</p>`,
+    notes: [
+      'Good morning. Before the detailed presentation in French, I would like to give you a three-minute overview of my year at ADRAR.',
+      'For my internship, from March to April 2026, I worked at a Parisian association — Langue bulgare, langue d\'Europe — promoting the Bulgarian language and culture in France. The main project was migrating their bilingual French-Bulgarian website from WordPress to AssoConnect, a SaaS platform better suited to their accounting needs. What I valued most was learning to communicate with a non-technical sponsor — explaining trade-offs in plain language and producing documentation that would let the team operate the new system without me.',
+      'For my capstone, I built BiblioSpace, a full-stack web application for small libraries — catalogue, borrowing workflow, user management. The stack is Spring Boot 4 on the back, Nuxt 4 on the front, with stateless JWT authentication, BCrypt-hashed passwords, and a layered architecture that strictly separates the HTTP boundary from the business logic.',
+      'I am most proud of three things. First, a fully automated CI/CD pipeline that ships a fix to production in under five minutes. Second, a unified error contract between back and front, with a four-level priority cascade. Third, a strict testability discipline at three levels — unit tests with JUnit and Mockito, integration tests with Testcontainers running a real MySQL, and end-to-end tests with Cypress. The application is live at bibliospace.florianchague.dev.',
+      'Thank you. I will now continue in French.'
+    ]
+  },
+  {
+    type: 'content', targetSec: 35,
+    title: 'Contexte du stage',
+    html: `
+      <div class="part-banner cyan"><span class="part-num-inline">Partie 1 / 3</span> Stage en entreprise</div>
+      <h2>Contexte du stage</h2>
+      <div class="cols">
+        <div>
+          <h3>L'association</h3>
+          <ul>
+            <li><strong>« Langue bulgare, langue d'Europe »</strong> — Paris</li>
+            <li>Promotion de la langue et de la culture bulgares en France</li>
+            <li>Public : enfants franco-bulgares, expatriés, francophones curieux</li>
+            <li>Outils : site WordPress bilingue, communication multicanale</li>
+          </ul>
+          <h3>Mon rôle</h3>
+          <ul>
+            <li>Stagiaire dev web</li>
+            <li>Encadrement par <strong>Camélia</strong>, tutrice de stage</li>
+            <li>Mars-avril 2026 (8 semaines)</li>
+          </ul>
+        </div>
+        <div>
+          <img class="zoomable" src="img/logo-ecole.jpg" alt="Logo de l'association Langue bulgare, langue d'Europe">
+          <p style="text-align:center; font-size:14px; color:var(--fg-muted); margin-top:8px;">
+            <em>Langue bulgare, langue d'Europe</em>
+          </p>
+        </div>
+      </div>`,
+    notes: ['Présenter brièvement la mission', 'Mentionner Camélia comme tutrice', "Le site existant était un WordPress bilingue avec un thème custom — l'avant/après visuel arrive sur la slide suivante (Missions)"]
+  },
+  {
+    type: 'content', targetSec: 45,
+    title: 'Missions confiées',
+    html: `
+      <h2>Missions confiées</h2>
+      <div class="cols">
+        <div>
+          <ol style="font-size:19px;">
+            <li><strong>Maintenance &amp; SEO</strong> du site WordPress bilingue (FR / BG)<br>
+              <span style="color:var(--fg-muted); font-size:16px;">Audit hreflang, corrections multilingues, performances</span></li>
+            <li><strong>Snippets WordPress custom</strong> (via Code Snippets plugin)<br>
+              <span style="color:var(--fg-muted); font-size:16px;">Ex. requête BDD → 5 derniers articles affichés selon langue visitée</span></li>
+            <li><strong>Migration complète</strong> du site vers <em>AssoConnect</em><br>
+              <span style="color:var(--fg-muted); font-size:16px;">Cartographie du contenu, réarchitecture nav, transfert DNS via OVH</span></li>
+            <li><strong>Accompagnement des utilisateurs</strong><br>
+              <span style="color:var(--fg-muted); font-size:16px;">Procédures pas-à-pas, formation de l'équipe non-tech</span></li>
+          </ol>
+        </div>
+        <div>
+          <div style="text-align:center;">
+            <span style="font-size:12px; text-transform:uppercase; letter-spacing:0.1em; color:var(--fg-muted); display:block; margin-bottom:4px;">Avant</span>
+            <img class="zoomable" src="img/ancien-site-wordpress.png" alt="Ancien site WordPress avant migration" style="max-height:180px;">
+            <p style="font-size:13px; color:var(--fg-muted); margin-top:4px;">WordPress · thème custom</p>
+          </div>
+          <div style="text-align:center; margin-top:14px;">
+            <span style="font-size:12px; text-transform:uppercase; letter-spacing:0.1em; color:var(--orange); display:block; margin-bottom:4px;">Après</span>
+            <img class="zoomable" src="img/nouveau-site-assoconnect.png" alt="Nouveau site sur AssoConnect après migration" style="max-height:180px;">
+            <p style="font-size:13px; color:var(--fg-muted); margin-top:4px;">AssoConnect · SaaS associatif</p>
+          </div>
+        </div>
+      </div>`,
+    notes: [
+      '4 missions claires',
+      'Insister sur la migration AssoConnect (le gros chantier)',
+      'Le passage WP → AssoConnect = changement de paradigme : d\'un CMS libre à un SaaS fermé (pas de CSS/JS custom possible)',
+      'Réarchitecture complète de la navigation et du contenu',
+      'Transfert DNS via CNAME OVH → serveurs AssoConnect'
+    ]
+  },
+  {
+    type: 'content', targetSec: 45,
+    title: 'Maquettage UX (stage) · Figma',
+    html: `
+      <h2>Maquettage UX (stage) · Figma</h2>
+      <p style="font-size:14px; color:var(--fg-muted); margin-bottom:10px;">Maquettes réalisées dans <strong>Figma</strong> en début de stage, dans le cadre d'une <strong>réflexion sur la refonte du site WordPress</strong> existant. Méthode classique en deux niveaux : structure d'abord, identité visuelle ensuite.</p>
+
+      <div class="cols" style="gap:14px;">
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">① Wireframe basse fidélité <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— structure</span></h3>
+          <img class="zoomable" src="img/wireframe.png" alt="Wireframe basse fidélité page d'accueil — école bulgare" style="background:white; max-height:380px; width:100%; object-fit:contain;">
+          <p style="font-size:12.5px; color:var(--fg-muted); margin-top:4px;">Hand-drawn style · valide la <strong>hiérarchie de l'information</strong> sans distraction graphique</p>
+        </div>
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">② Maquette haute fidélité <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— ton final</span></h3>
+          <img class="zoomable" src="img/mockup-languebulgare.png" alt="Maquette haute fidélité page d'accueil — école bulgare" style="background:white; max-height:380px; width:100%; object-fit:contain;">
+          <p style="font-size:12.5px; color:var(--fg-muted); margin-top:4px;">Couleurs (vert / rouge bordeaux) · CTA hiérarchisés · valide l'<strong>identité visuelle</strong> avec la cliente</p>
+        </div>
+      </div>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Pas de Maquettage ?"',
+      'Contexte : maquettes pour le WordPress (proposition de refonte), PAS pour AssoConnect',
+      'Méthode : 2 niveaux, lo-fi pour valider la structure, hi-fi pour valider le ton avec la cliente',
+      'Le lo-fi a un style hand-drawn volontaire : ça évite que la cliente s\'attache au visuel à un stade où on veut discuter de la structure',
+      'Plus tard, on a finalement choisi la migration vers AssoConnect (SaaS) — donc ces maquettes n\'ont pas été implémentées telles quelles, mais elles montrent ma méthode UX',
+      'Sur BiblioSpace par contre, design directement implémenté via DaisyUI 5 (composants accessibles by design) — pas de wireframe formel, mais on en discutera si le jury le souhaite'
+    ]
+  },
+  {
+    type: 'content', targetSec: 30,
+    title: "Ce que j'en retiens",
+    html: `
+      <h2>Ce que j'en retiens</h2>
+      <div class="cols">
+        <div>
+          <h3>Plan technique</h3>
+          <ul>
+            <li>WordPress (hooks, shortcodes, customizer)</li>
+            <li>Debug front cross-browser</li>
+            <li>Migration de contenu structuré entre 2 CMS hétérogènes</li>
+            <li>SEO multilingue concret</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Plan humain</h3>
+          <ul>
+            <li>Communication avec un <strong>commanditaire non-technique</strong></li>
+            <li>Découpage d'un chantier en lots livrables</li>
+            <li>Pédagogie : transmission à l'équipe restante</li>
+            <li>Autonomie sur un projet à enjeu réel</li>
+          </ul>
+        </div>
+      </div>`,
+    notes: ["Équilibre technique / humain", "Citer un exemple précis de procédure rédigée"]
+  },
+  {
+    type: 'content', targetSec: 65,
+    title: 'BiblioSpace en une phrase',
+    html: `
+      <div class="part-banner red"><span class="part-num-inline">Partie 2 / 3</span> Projet BiblioSpace</div>
+      <h2>BiblioSpace en une phrase</h2>
+      <blockquote style="font-size:26px;">Une application web qui permet à une petite bibliothèque de gérer son <strong>catalogue</strong>, ses <strong>emprunts</strong> et ses <strong>utilisateurs</strong>, avec <strong>3 rôles distincts</strong> et une <strong>chaîne CI/CD complète</strong>.</blockquote>
+      <div class="badges">
+        <span class="badge orange">Spring Boot 4</span>
+        <span class="badge orange">Java 17</span>
+        <span class="badge cyan">Nuxt 4</span>
+        <span class="badge cyan">Vue 3</span>
+        <span class="badge cyan">TypeScript</span>
+        <span class="badge green">MySQL 8</span>
+        <span class="badge red">JWT RSA</span>
+        <span class="badge">Docker</span>
+        <span class="badge">GitHub Actions</span>
+      </div>
+      <img class="zoomable" style="max-height: 300px" src="img/bibliospace-landing-page.png" alt="Landing page">`,
+    notes: ['Donner URL : bibliospace.florianchague.dev', 'Pitch en une phrase claire']
+  },
+  {
+    type: 'content', targetSec: 75,
+    title: 'Pilotage du projet',
+    html: `
+      <h2>Pilotage du projet</h2>
+
+      <div class="cols" style="gap:14px;">
+        <div>
+          <h3 style="margin-top:0;">① Objectif SMART</h3>
+          <div style="background:rgba(0,229,255,0.06); border:1px solid var(--cyan); border-radius:8px; padding:10px; font-size:14px;">
+            <p style="margin:0 0 6px 0;"><strong style="color:var(--cyan);">S</strong>pécifique — App web full-stack de gestion de bibliothèque (catalogue + emprunts + comptes)</p>
+            <p style="margin:0 0 6px 0;"><strong style="color:var(--cyan);">M</strong>esurable — Couverture du référentiel CDA · &gt; 90 % critères techniques · App en prod</p>
+            <p style="margin:0 0 6px 0;"><strong style="color:var(--cyan);">A</strong>tteignable — Stack maîtrisée en formation · MVP scopé (pas de réservation, pas de paiement)</p>
+            <p style="margin:0 0 6px 0;"><strong style="color:var(--cyan);">R</strong>éaliste — 2 mois (mars-avril) <strong>en parallèle du stage</strong> · 1 dev</p>
+            <p style="margin:0;"><strong style="color:var(--cyan);">T</strong>emporel — Mémoire 11/05/2026 · soutenance 19/05/2026</p>
+          </div>
+
+          <h3 style="margin-top:14px;">③ Matrice des risques</h3>
+          <table style="font-size:12.5px; width:100%; border-collapse:collapse;">
+            <tr style="background:var(--bg-card);">
+              <th style="padding:4px 6px; text-align:left;">Risque</th>
+              <th style="padding:4px 6px;">P</th>
+              <th style="padding:4px 6px;">I</th>
+              <th style="padding:4px 6px; text-align:left;">Mitigation</th>
+            </tr>
+            <tr><td style="padding:4px 6px;">Respect des délais</td><td style="text-align:center;color:var(--yellow);">M</td><td style="text-align:center;color:var(--red);">H</td><td style="padding:4px 6px;">MVP figé · backlog hors-MVP visible</td></tr>
+            <tr><td style="padding:4px 6px;">Fuite secret JWT</td><td style="text-align:center;color:var(--green);">L</td><td style="text-align:center;color:var(--red);">H</td><td style="padding:4px 6px;">Secrets GH Actions · stdin · clés bind-mount</td></tr>
+            <tr><td style="padding:4px 6px;">Perte de la VM Alibaba</td><td style="text-align:center;color:var(--green);">L</td><td style="text-align:center;color:var(--yellow);">M</td><td style="padding:4px 6px;">Stack reproductible Compose · &lt; 1 h migration</td></tr>
+          </table>
+          <p style="font-size:11.5px; color:var(--fg-muted); margin-top:4px;">P = Probabilité · I = Impact · L/M/H = Low/Medium/High</p>
+        </div>
+
+        <div>
+          <h3 style="margin-top:0;">② GANTT · 6 sprints (mars → mai 2026)</h3>
+          <table style="font-size:11.5px; width:100%; border-collapse:collapse; font-family:'JetBrains Mono',monospace;">
+            <tr style="background:var(--bg-card); font-family:'Inter','Segoe UI',sans-serif;">
+              <th style="padding:4px 6px; text-align:left;">Sprint</th>
+              <th style="padding:4px 4px;">Mars 1</th>
+              <th style="padding:4px 4px;">Mars 2</th>
+              <th style="padding:4px 4px;">Avr 1</th>
+              <th style="padding:4px 4px;">Avr 2</th>
+              <th style="padding:4px 4px;">Mai</th>
+            </tr>
+            <tr><td style="padding:3px 6px; font-family:'Inter','Segoe UI',sans-serif;"><strong>S0</strong> Cadrage <span style="color:var(--fg-muted);">(CDC, wireframes, choix)</span></td>
+              <td style="background:var(--cyan); text-align:center; color:#0b1020;">█</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td style="padding:3px 6px; font-family:'Inter','Segoe UI',sans-serif;"><strong>S1</strong> Fondations <span style="color:var(--fg-muted);">(Spring, BDD, JWT)</span></td>
+              <td style="background:var(--orange); text-align:center; color:#0b1020;">█</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td style="padding:3px 6px; font-family:'Inter','Segoe UI',sans-serif;"><strong>S2</strong> Catalogue <span style="color:var(--fg-muted);">(CRUD, emprunts, Tika)</span></td>
+              <td></td><td style="background:var(--red); text-align:center; color:#fff;">█</td><td></td><td></td><td></td></tr>
+            <tr><td style="padding:3px 6px; font-family:'Inter','Segoe UI',sans-serif;"><strong>S3</strong> Front Nuxt <span style="color:var(--fg-muted);">(intégration, middlewares)</span></td>
+              <td></td><td></td><td style="background:var(--green); text-align:center; color:#0b1020;">█</td><td></td><td></td></tr>
+            <tr><td style="padding:3px 6px; font-family:'Inter','Segoe UI',sans-serif;"><strong>S4</strong> Qualité, DevOps, MVP <span style="color:var(--fg-muted);">(tests, CI/CD, prod)</span></td>
+              <td></td><td></td><td></td><td style="background:var(--yellow); text-align:center; color:#0b1020;">█</td><td></td></tr>
+            <tr><td style="padding:3px 6px; font-family:'Inter','Segoe UI',sans-serif;"><strong>S5</strong> Audit & soutenance <span style="color:var(--fg-muted);">(refacto, mémoire, oral)</span></td>
+              <td></td><td></td><td></td><td></td><td style="background:var(--orange); text-align:center; color:#0b1020;">█</td></tr>
+          </table>
+          <p style="font-size:12px; color:var(--fg-muted); margin-top:6px;">Itérations de ~2 semaines · projet mené <strong>en parallèle</strong> du stage à Paris · méthode Kanban personnel.</p>
+        </div>
+      </div>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Vous ne parlez pas des outils de gestion de projet : GANTT, SMART, Matrice des risques"',
+      '① SMART : objectif structuré, le M (mesurable) et le T (temporel) sont les plus importants pour le jury',
+      '② GANTT : 7 lots étalés sur 8 semaines avec recouvrements (parallélisation back+front en S4-S5)',
+      'Kanban personnel sur GitHub Projects, pas Scrum : Scrum a peu de sens à 1 développeur (pas de daily, pas de retro)',
+      '③ Matrice : 4 risques majeurs identifiés en amont avec mitigation déjà en place (pas un exercice théorique)',
+      'Le risque "fuite secret JWT" est traité par 3 mécanismes empilés : secrets GH + stdin + bind-mount (cf. slides CI/CD et docker-compose)',
+      'Si jury demande pourquoi pas Scrum : pas de daily à 1 dev, pas de retro utile, Kanban + jalons est plus adapté'
+    ]
+  },
+  {
+    type: 'content', targetSec: 45,
+    title: "Acteurs & cas d'usage",
+    html: `
+      <h2>Acteurs &amp; cas d'usage clés</h2>
+      <div class="cols">
+        <div>
+          <h3>4 acteurs distincts</h3>
+          <ul>
+            <li><strong>Visiteur</strong> (anonyme) — login / inscription</li>
+            <li><strong>Adhérent</strong> — emprunte, consulte le catalogue</li>
+            <li><strong>Bibliothécaire</strong> — gère catalogue &amp; inventaire</li>
+            <li><strong>Administrateur</strong> — gère les comptes &amp; rôles</li>
+          </ul>
+          <h3>Règles d'autorisation</h3>
+          <ul>
+            <li>Auth : <strong>JWT RSA</strong>, 60 min</li>
+            <li>Autorisation : <strong>@PreAuthorize</strong> + <strong>AuthorizationService</strong></li>
+            <li>Zero-knowledge sur les passwords (BCrypt)</li>
+          </ul>
+        </div>
+        <div>
+        <img class="zoomable" style="max-height: 300px" src="img/use-case-diagram.jpg" alt="Diagramme de cas d'utilisation">
+        </div>
+      </div>`,
+    notes: ['Visiteur / Adhérent / Staff (Biblio + Admin)', 'Staff ne peut pas emprunter — règle métier importante', 'Zero-knowledge sur passwords']
+  },
+  {
+    type: 'content', targetSec: 75,
+    title: 'Règles de gestion',
+    html: `
+      <h2>Règles de gestion représentatives</h2>
+      <div class="cols" style="gap:14px; align-items:flex-start;">
+        <div style="flex:1.4;">
+          <table>
+            <tr><th>Domaine</th><th>Règle</th></tr>
+            <tr><td><strong>Emprunt</strong></td><td>Stock disponible calculé dynamiquement (<code>Livre.getQuantiteTotale() − (int)empruntsEnCours</code>)</td></tr>
+            <tr><td><strong>Emprunt</strong></td><td>Un adhérent ne peut pas emprunter 2 fois le même livre actif</td></tr>
+            <tr><td><strong>Catalogue</strong></td><td>Suppression d'une catégorie refusée si associée à un livre</td></tr>
+            <tr><td><strong>Catalogue</strong></td><td>Suppression d'un livre impossible si emprunt présent (FK non-nullable, pas de <code>ON DELETE CASCADE</code>)</td></tr>
+            <tr><td><strong>RGPD</strong></td><td>Anonymisation irréversible avec données neutres</td></tr>
+            <tr><td><strong>Sécurité</strong></td><td>Password min. 8 caractères, BCrypt cost 10</td></tr>
+          </table>
+        </div>
+        <div style="flex:1;">
+          <p style="font-size:12.5px; color:var(--fg-muted); margin:0 0 4px 0; text-align:center;">↓ Implémentation : <code>Logique métier</code></p>
+          <img class="zoomable" src="img/calculate-disponible.png" alt="Code EmpruntService.create — implémentation des règles d'emprunt" style="background:#0f172a; border:1px solid var(--border); border-radius:6px; width:100%; max-height:340px; object-fit:contain;">
+          <p style="font-size:11.5px; color:var(--fg-muted); margin-top:4px; text-align:center; font-style:italic;">Cliquer pour zoomer · Calcul de disponibilité d'un livre</p>
+        </div>
+      </div>`,
+    notes: [
+      'Choisir 1-2 règles à expliquer si questionné',
+      'La règle suppression livre = conséquence du schéma BDD',
+      'La vignette EmpruntService à droite illustre les 2 premières règles : disponibilité dynamique + pas de doublon actif',
+      'Si jury creuse : on cliquera sur l\'image pour zoomer en grand'
+    ]
+  },
+  {
+    type: 'content', targetSec: 45,
+    title: 'Architecture 3-tiers',
+    html: `
+      <h2>Architecture 3-tiers</h2>
+      <pre>             Internet
+                │
+       ┌────────▼─────────┐
+       │  nginx (host VM) │  ← TLS Let's Encrypt
+       └──┬────────────┬──┘    bibliospace.florianchague.dev
+          │            │
+ /api/*   │            │   /*
+          │            │
+┌─────────▼─────┐ ┌────▼──────────┐
+│ bibliospace-  │ │ bibliospace-  │
+│ back          │ │ front         │
+│ Spring Boot 4 │ │ Nuxt 4 SSR    │
+│ 127.0.0.1:3021│ │ 127.0.0.1:3020│
+└──────┬────────┘ └───────────────┘
+       │
+┌──────▼──────────┐
+│ bibliospace-db  │  ← bind interne uniquement
+│ MySQL 8.4       │
+└─────────────────┘</pre>`,
+    notes: ['Insister sur sécurité réseau : DB pas exposée, back/front bind sur 127.0.0.1', 'Tout dans réseau Docker bibliospace_net']
+  },
+  {
+    type: 'content', targetSec: 60,
+    title: 'Modèle de données',
+    html: `
+      <h2>Modèle de données</h2>
+      <div class="cols">
+        <div>
+          <h3>MCD — Modèle Conceptuel</h3>
+          <img class="zoomable" src="img/mcd.png" alt="Modèle Conceptuel de Données" style="background:white; max-height:230px;">
+          <p style="font-size:13px; color:var(--fg-muted); margin-top:4px;">Outil : Looping · Méthode Merise</p>
+        </div>
+        <div>
+          <h3>MLD — Modèle Logique</h3>
+          <img class="zoomable" src="img/mld.png" alt="Modèle Logique de Données" style="background:white; max-height:230px;">
+          <p style="font-size:13px; color:var(--fg-muted); margin-top:4px;">Respect 3NF · Table d'asso N:N <code>livre_categorie</code></p>
+        </div>
+      </div>
+      <p style="margin-top:10px; font-size:14px;">
+        <strong>4 entités</strong> : Utilisateur, Livre, Catégorie, Emprunt &nbsp;·&nbsp;
+        <strong>4 énumérations</strong> : <code>Role</code>, <code>StatutUtilisateur</code>, <code>StatutEmprunt</code>, <code>Langue</code>
+      </p>`,
+    notes: [
+      'MCD = "qu\'est-ce qu\'on stocke, avec quelles relations", indépendant de la techno',
+      'MLD = passage à un schéma relationnel : clés primaires, clés étrangères, table d\'asso pour le N:N',
+      'Outil Looping (Merise) avant toute écriture de code',
+      'Le diagramme de classes, lui, est sur la slide Architecture backend — il décrit la structure objet, pas la persistance',
+      'Enchaîner sur la slide DDL derrière (la matérialisation physique)'
+    ]
+  },
+  {
+    type: 'content', targetSec: 90,
+    title: 'Zoom code : schéma SQL (DDL)',
+    html: `
+      <h2>Zoom code : schéma SQL (DDL)</h2>
+      <p style="font-size:14px; color:var(--fg-muted); margin-bottom:10px;">Matérialisation physique du MLD en MySQL 8.4. Extrait — les 5 tables sont dans <code>deploy/schema-looping.sql</code>.</p>
+
+      <div class="cols" style="gap:14px;">
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">① Entités fortes</h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:280px;"><code><span style="color:var(--cyan);">CREATE TABLE</span> utilisateur (
+  id              INT          NOT NULL,
+  nom             VARCHAR(100) NOT NULL,
+  prenom          VARCHAR(100) NOT NULL,
+  email           VARCHAR(150) NOT NULL,
+  mot_de_passe    VARCHAR(255) NOT NULL,
+  role            VARCHAR(30)  NOT NULL,
+  statut          VARCHAR(30)  NOT NULL,
+  created_at      DATETIME     NOT NULL,
+  updated_at      DATETIME     NOT NULL,
+  <span style="color:var(--orange);">PRIMARY KEY</span> (id),
+  <span style="color:var(--yellow);">UNIQUE</span> (email)
+);
+
+<span style="color:var(--cyan);">CREATE TABLE</span> livre (
+  id              INT           NOT NULL,
+  titre           VARCHAR(255)  NOT NULL,
+  auteur          VARCHAR(255)  NOT NULL,
+  isbn            VARCHAR(10),
+  langue          VARCHAR(2)    NOT NULL,
+  <span style="color:var(--yellow);">quantite_totale</span> INT       NOT NULL,
+  image_url       VARCHAR(500),
+  created_at      DATETIME      NOT NULL,
+  updated_at      DATETIME      NOT NULL,
+  <span style="color:var(--orange);">PRIMARY KEY</span> (id)
+);</code></pre>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">② Association porteuse <code>emprunt</code></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:180px;"><code><span style="color:var(--cyan);">CREATE TABLE</span> emprunt (
+  id                    INT  NOT NULL,
+  <span style="color:var(--yellow);">utilisateur_id</span>        INT  NOT NULL,
+  <span style="color:var(--yellow);">livre_id</span>              INT  NOT NULL,
+  date_emprunt          DATE NOT NULL,
+  date_retour_prevue    DATE NOT NULL,
+  date_retour_effective DATE,
+  statut                VARCHAR(30) NOT NULL,
+  <span style="color:var(--orange);">PRIMARY KEY</span> (id),
+  <span style="color:var(--cyan);">FOREIGN KEY</span> (utilisateur_id) REFERENCES utilisateur(id),
+  <span style="color:var(--cyan);">FOREIGN KEY</span> (livre_id)       REFERENCES livre(id)
+);</code></pre>
+          <p style="font-size:13px; color:var(--fg-muted); margin:4px 0 8px 0;">Pas de <code>ON DELETE CASCADE</code> → garantit la <strong>traçabilité historique</strong> : impossible de supprimer un livre qui a un emprunt.</p>
+
+          <h3 style="font-size:15px; margin-bottom:6px;">③ Association N:N pure <code>livre_categorie</code></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:130px;"><code><span style="color:var(--cyan);">CREATE TABLE</span> livre_categorie (
+  livre_id     INT NOT NULL,
+  categorie_id INT NOT NULL,
+  <span style="color:var(--orange);">PRIMARY KEY</span> (livre_id, categorie_id),  <span style="color:var(--green);">// PK composée</span>
+  <span style="color:var(--cyan);">FOREIGN KEY</span> (livre_id)     REFERENCES livre(id),
+  <span style="color:var(--cyan);">FOREIGN KEY</span> (categorie_id) REFERENCES categorie(id)
+);</code></pre>
+        </div>
+      </div>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Montrez le SQL qui a permis de mettre en place les tables de la BDD"',
+      'Structure 4 temps en tête pour le script',
+      '① Entités fortes : utilisateur (UNIQUE email = contrainte d\'unicité), livre (quantite_totale = champ business — stock à soustraire des emprunts actifs)',
+      '② emprunt = association porteuse Merise : pas qu\'une jointure, elle porte des attributs (dates, statut). PK propre + 2 FK',
+      'Pas de ON DELETE CASCADE → exigence métier : on doit pouvoir voir tous les emprunts passés, même sur un livre retiré du fonds',
+      '③ livre_categorie = association N:N pure : pas d\'attributs, PK composée des 2 FK, c\'est la matérialisation classique d\'un N:N',
+      'Si jury demande Flyway/Liquibase : pour le MVP j\'ai laissé Hibernate générer le schéma à partir des entités (ddl-auto=validate en prod) — c\'est dans la liste des évolutions identifiées',
+      'La 5e table (categorie) n\'est pas montrée pour gagner de la place : juste id + nom_categorie UNIQUE'
+    ]
+  },
+  {
+    type: 'content', targetSec: 30,
+    title: 'Stack technique détaillée',
+    html: `
+      <h2>Stack technique détaillée</h2>
+      <table>
+        <tr><th>Couche</th><th>Choix</th><th>Pourquoi</th></tr>
+        <tr><td>Backend</td><td>Spring Boot 4 · Java 17</td><td>Standard de facto, écosystème mature</td></tr>
+        <tr><td>Sécurité</td><td>Spring Security OAuth2 RS · JWT Nimbus (RSA)</td><td>API stateless, sans dépendance tierce</td></tr>
+        <tr><td>ORM</td><td>Spring Data JPA + Hibernate</td><td>Productivité + projections DTO</td></tr>
+        <tr><td>Tests</td><td>JUnit 5 · Mockito · Testcontainers</td><td>3 niveaux : unit, intégration MySQL réel, e2e</td></tr>
+        <tr><td>Frontend</td><td>Nuxt 4 · Vue 3 · TS · Tailwind · DaisyUI</td><td>SSR + composants accessibles WCAG AA</td></tr>
+        <tr><td>E2E</td><td>Cypress</td><td>Parcours critiques (login, emprunt, retour)</td></tr>
+        <tr><td>Conteneurisation</td><td>Docker multi-stage · Compose</td><td>Image finale ~220 Mio (JRE-only)</td></tr>
+        <tr><td>CI/CD</td><td>GitHub Actions · GHCR · SSH deploy</td><td>Pipeline complet automatisé</td></tr>
+      </table>`,
+    notes: ['Ne pas lire le tableau, survoler highlights', 'Insister sur Testcontainers (vraie MySQL)']
+  },
+  {
+    type: 'content', targetSec: 60,
+    title: 'Architecture backend',
+    html: `
+      <h2>Architecture backend en couches</h2>
+      <div class="cols">
+        <div>
+<pre style="font-size:13px; line-height:1.4;">com.chague.bibliotheque
+├── api/             ← Couche présentation
+│   ├── controller/
+│   ├── dto/
+│   └── exception/
+│       └── advice/  ← @RestControllerAdvice
+├── domain/          ← Entités JPA + enums
+├── service/         ← Logique métier (@PreAuthorize)
+└── infrastructure/  ← Config, persistence, security
+    ├── config/
+    ├── persistence/  ← Repositories Spring Data JPA
+    └── security/</pre>
+          <div class="badges" style="margin-top:8px;">
+            <span class="badge orange">Séparation stricte</span>
+            <span class="badge cyan">Services sans HTTP</span>
+            <span class="badge red">Sécurité dédiée</span>
+          </div>
+        </div>
+        <div>
+          <h3 style="margin-top:0;">Diagramme de classes</h3>
+          <img class="zoomable" src="img/diagramme-de-classes.png" alt="Diagramme de classes UML — structure objet du domaine" style="background:white; max-height:300px;">
+          <p style="font-size:13px; color:var(--fg-muted); margin-top:4px;">
+            Structure objet du <code>domain/</code> : entités, énumérations, relations.<br>
+            Consommé par <code>service/</code>, exposé via <code>api/</code>.
+          </p>
+        </div>
+      </div>`,
+    notes: [
+      "Les services ne savent rien du HTTP",
+      "Permet testabilité sans Spring",
+      "Le diagramme de classes illustre le contenu de la couche domain — ne PAS confondre avec MCD/MLD qui décrivent la persistance",
+      "Lien à faire : domain = la structure objet → persistence = comment c'est stocké en MySQL (MCD/MLD slide précédente)"
+    ]
+  },
+  {
+    type: 'content', targetSec: 60,
+    title: 'Interaction entre les couches',
+    html: `
+      <h2>Interaction entre les couches</h2>
+      <p style="font-size:14px; color:var(--fg-muted); margin:0 0 14px 0; font-style:italic;">Cas « créer un emprunt » — survole une couche puis clique pour voir le code réel. La requête descend, le DTO remonte.</p>
+
+      <div style="display:flex; align-items:stretch; gap:8px; justify-content:center;">
+
+        <div class="card has-tooltip" style="flex:1; padding:16px 16px 18px;"
+             data-code-title="Controller — ne manipule que des DTO"
+             data-code-subtitle="api/controller/EmpruntController.java"
+             data-tooltip="@PostMapping\n@ResponseStatus(HttpStatus.CREATED)\npublic EmpruntDto.EmpruntResponse create(\n        @Valid @RequestBody EmpruntDto.CreateEmpruntRequest req) {\n\n    // Entrée : CreateEmpruntRequest (validé par @Valid)\n    // Sortie : EmpruntResponse\n    // Le Controller délègue tout au Service et ne touche\n    // JAMAIS à l'entité Emprunt.\n    return empruntService.create(req);\n}">
+          <div class="label">1 · api/</div>
+          <div class="value">Controller</div>
+          <div style="font-size:12px; color:var(--fg-muted); margin-top:6px;">Reçoit / rend un DTO</div>
+        </div>
+
+        <div style="display:flex; align-items:center; color:var(--orange); font-size:20px; font-weight:700;">▶</div>
+
+        <div class="card has-tooltip" style="flex:1; padding:16px 16px 18px;"
+             data-code-title="Service — logique métier + autorisation, mappe Entity ↔ DTO"
+             data-code-subtitle="service/EmpruntService.java"
+             data-tooltip="@Transactional\n@PreAuthorize(&quot;hasRole('ADHERENT')&quot;)\npublic EmpruntDto.EmpruntResponse create(EmpruntDto.CreateEmpruntRequest req) {\n\n    Utilisateur user = authorizationService.requireCurrentUser();\n    Livre livre = livreRepository.findById(req.livreId())\n            .orElseThrow(() -> new LivreIsNotExistsException(req.livreId()));\n\n    // règles métier\n    if (empruntRepository.existsByUtilisateurIdAndLivreIdAndStatut(\n            user.getId(), livre.getId(), StatutEmprunt.EN_COURS))\n        throw new EmpruntImpossibleException(&quot;Déjà emprunté&quot;);\n    if (livreService.calculateDisponible(livre) &lt;= 0)\n        throw new EmpruntImpossibleException(&quot;Aucun exemplaire disponible&quot;);\n\n    Emprunt emprunt = new Emprunt();          // construit l'Entity\n    emprunt.setUtilisateur(user);\n    emprunt.setLivre(livre);\n    emprunt.setStatut(StatutEmprunt.EN_COURS);\n    Emprunt saved = empruntRepository.save(emprunt);\n\n    return toResponse(saved);                 // Entity → DTO avant de sortir\n}">
+          <div class="label">2 · service/</div>
+          <div class="value">Service</div>
+          <div style="font-size:12px; color:var(--fg-muted); margin-top:6px;">@PreAuthorize + métier</div>
+        </div>
+
+        <div style="display:flex; align-items:center; color:var(--orange); font-size:20px; font-weight:700;">▶</div>
+
+        <div class="card has-tooltip" style="flex:1; padding:16px 16px 18px;"
+             data-code-title="Repository — interface, Spring Data génère le SQL"
+             data-code-subtitle="infrastructure/persistence/EmpruntRepository.java"
+             data-tooltip="public interface EmpruntRepository\n        extends JpaRepository&lt;Emprunt, Long&gt; {\n\n    boolean existsByUtilisateurIdAndLivreIdAndStatut(\n            Long utilisateurId, Long livreId, StatutEmprunt statut);\n\n    // save(Emprunt), findById(Long)... hérités de JpaRepository\n    // Spring Data génère le SQL à partir du nom des méthodes.\n}">
+          <div class="label">3 · persistence/</div>
+          <div class="value">Repository</div>
+          <div style="font-size:12px; color:var(--fg-muted); margin-top:6px;">Spring Data JPA → MySQL</div>
+        </div>
+
+        <div style="display:flex; align-items:center; color:var(--orange); font-size:20px; font-weight:700;">▶</div>
+
+        <div class="card has-tooltip" style="flex:1; padding:16px 16px 18px;"
+             data-code-title="Entity — mappée à la table, ne sort jamais telle quelle"
+             data-code-subtitle="domain/Emprunt.java"
+             data-tooltip="@Entity\n@Table(name = &quot;emprunt&quot;)\npublic class Emprunt {\n\n    @Id\n    @GeneratedValue(strategy = GenerationType.IDENTITY)\n    private Long id;\n\n    @ManyToOne(optional = false)\n    @JoinColumn(name = &quot;utilisateur_id&quot;, nullable = false)\n    private Utilisateur utilisateur;\n\n    @ManyToOne(optional = false)\n    @JoinColumn(name = &quot;livre_id&quot;, nullable = false)\n    private Livre livre;\n\n    @Enumerated(EnumType.STRING)\n    private StatutEmprunt statut;\n    // dateEmprunt, dateRetourPrevue, dateRetourEffective\n}">
+          <div class="label">4 · domain/</div>
+          <div class="value">Entity</div>
+          <div style="font-size:12px; color:var(--fg-muted); margin-top:6px;">⇄ table MySQL</div>
+        </div>
+
+      </div>
+
+      <div class="card has-tooltip" style="margin-top:12px; padding:12px 18px 18px;"
+           data-code-title="Frontière DTO — ce qui franchit la couche api/"
+           data-code-subtitle="api/dto/EmpruntDto.java"
+           data-tooltip="// ENTRE par le Controller\nrecord CreateEmpruntRequest(\n        @NotNull Long livreId,\n        @NotNull @FutureOrPresent LocalDate dateRetourPrevue) {}\n\n// SORT vers le Controller (jamais l'entité Emprunt)\nrecord EmpruntResponse(\n        Long id, Long utilisateurId, String nomUtilisateur,\n        String titreLivre, String imageUrl,\n        LocalDate dateEmprunt, LocalDate dateRetourPrevue,\n        LocalDate dateRetourEffective, StatutEmprunt statut) {}">
+        <div class="label">Frontière DTO · api/dto/</div>
+        <div style="font-size:13px; color:var(--fg-muted); margin-top:4px;">Vers le Controller, ce sont les <strong style="color:var(--cyan)">DTO</strong> qui circulent — l'<strong style="color:var(--cyan)">Entity</strong> reste confinée entre Service et Repository.</div>
+      </div>`,
+    notes: [
+      "C'est LA slide qui répond à la remarque du formateur : montrer l'INTERACTION, pas seulement la structure",
+      "Sens descendant : Controller reçoit un DTO → délègue au Service (logique + autorisation) → le Service passe par le Repository pour manipuler les Entity",
+      "Sens remontant : l'Entity est mappée en DTO AVANT de quitter le Service → l'Entity JPA ne franchit jamais la frontière HTTP",
+      "Phrase clé à dire : l'Entity n'interagit jamais directement avec le Controller, elle est isolée derrière le Repository, c'est le DTO qui circule vers l'extérieur",
+      "Chaque couche est cliquable → ouvre le VRAI code (EmpruntController, EmpruntService, EmpruntRepository, Emprunt, EmpruntDto). À utiliser si le jury creuse un étage précis",
+      "Enchaîner sur la slide 'créer un emprunt' qui illustre ce flux sur un cas concret"
+    ]
+  },
+  {
+    type: 'content', targetSec: 60,
+    title: "Sécurité — vue d'ensemble",
+    html: `
+      <h2>Sécurité — vue d'ensemble</h2>
+      <p style="font-size:13px; color:var(--fg-muted); margin:0 0 10px 0; font-style:italic;">Survoler une case pour voir l'extrait de code correspondant.</p>
+      <div class="card-grid">
+        <div class="card has-tooltip"
+             data-code-title="Authentification — JWT RSA stateless"
+             data-code-subtitle="SecurityConfig.java"
+             data-tooltip="@Bean\nSecurityFilterChain securityFilterChain(HttpSecurity http) {\n  http\n    .csrf(c -> c.disable())\n    .sessionManagement(s -> s.sessionCreationPolicy(STATELESS))\n    .oauth2ResourceServer(o -> o.jwt(j ->\n        j.jwtAuthenticationConverter(jwtAuthenticationConverter())\n    ));\n  return http.build();\n}\n\n@Bean\nJwtEncoder jwtEncoder(RSAPublicKey pub, RSAPrivateKey priv) {\n  return new NimbusJwtEncoder(new ImmutableJWKSet&lt;&gt;(\n    new JWKSet(new RSAKey.Builder(pub).privateKey(priv).build())\n  ));\n}\n\n// Token : 60 min · claims = uid + roles + sub (email)">
+          <div class="label">Authentification</div><div class="value">JWT RSA · Nimbus · 60 min</div>
+        </div>
+        <div class="card has-tooltip"
+             data-code-title="Mots de passe — BCrypt cost 10"
+             data-code-subtitle="SecurityConfig.java + AuthService.java"
+             data-tooltip="@Bean\npublic PasswordEncoder passwordEncoder() {\n  return new BCryptPasswordEncoder(10);\n}\n\n// À l'inscription : on hash AVANT de persister\npublic User register(RegisterRequest req) {\n  String hashed = passwordEncoder.encode(req.password());\n  return userRepo.save(new User(..., hashed, ...));\n}\n\n// À la connexion : on compare le hash\nif (!passwordEncoder.matches(req.password(), user.getPassword())) {\n  throw new BadCredentialsException(&quot;Identifiants invalides&quot;);\n}\n\n// Zero-knowledge : même l'admin ne peut PAS consulter\n// ou redéfinir le mot de passe d'un autre utilisateur.">
+          <div class="label">Mots de passe</div><div class="value">BCrypt cost 10</div>
+        </div>
+        <div class="card has-tooltip"
+             data-code-title="Autorisation — double couche"
+             data-code-subtitle="@PreAuthorize + AuthorizationService.java"
+             data-tooltip="// Couche 1 : @PreAuthorize sur la méthode du service\n@PreAuthorize(&quot;hasRole('ADHERENT')&quot;)\npublic EmpruntResponse create(CreateEmpruntRequest req) {\n  Utilisateur user = authorizationService.requireCurrentUser();\n  ...\n}\n\n// Couche 2 : règles métier fines dans AuthorizationService\npublic void checkCanManageEmprunt(Emprunt emprunt) {\n  Utilisateur acteur = requireCurrentUser();\n  if (isStaff(acteur)) return;\n  if (!emprunt.getUtilisateur().getId().equals(acteur.getId())) {\n    throw new AccessDeniedException(\n      &quot;Un adhérent ne peut gérer que ses propres emprunts&quot;\n    );\n  }\n}">
+          <div class="label">Autorisation</div><div class="value">@PreAuthorize + AuthorizationService</div>
+        </div>
+        <div class="card has-tooltip"
+             data-code-title="Session — Stateless"
+             data-code-subtitle="SecurityConfig.java"
+             data-tooltip="http.sessionManagement(s ->\n  s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)\n);\n\n// Conséquences :\n//   • Aucun JSESSIONID généré\n//   • Aucun cookie de session\n//   • Aucune mémoire serveur entre requêtes\n//   • Toute requête doit porter son Authorization: Bearer ...\n//\n// Avantage : scaling horizontal trivial (pas de sticky session)\n//            et surface CSRF nulle (pas de cookie auto-envoyé).">
+          <div class="label">Session</div><div class="value">Stateless (STATELESS)</div>
+        </div>
+        <div class="card has-tooltip"
+             data-code-title="CORS — Whitelist stricte"
+             data-code-subtitle="application.yml + CorsConfig.java"
+             data-tooltip="# application.yml\napp:\n  cors:\n    allowed-origins:\n      - https://bibliospace.florianchague.dev\n      - http://localhost:3000   # dev uniquement\n\n// CorsConfig.java\n@Bean\nCorsConfigurationSource corsConfigurationSource() {\n  CorsConfiguration cfg = new CorsConfiguration();\n  cfg.setAllowedOrigins(props.getAllowedOrigins());\n  cfg.setAllowedMethods(List.of(&quot;GET&quot;, &quot;POST&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;));\n  cfg.setAllowedHeaders(List.of(&quot;Authorization&quot;, &quot;Content-Type&quot;));\n  cfg.setAllowCredentials(false);\n  // Pas de wildcard *, pas de réflexion d'origin\n  UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();\n  source.registerCorsConfiguration(&quot;/**&quot;, cfg);\n  return source;\n}">
+          <div class="label">CORS</div><div class="value">Whitelist stricte</div>
+        </div>
+        <div class="card has-tooltip"
+             data-code-title="CSRF — Désactivé volontairement"
+             data-code-subtitle="SecurityConfig.java"
+             data-tooltip="http.csrf(csrf -> csrf.disable());\n\n// Choix sécurisé car :\n//   • API stateless → aucun cookie de session\n//   • JWT transite via Authorization: Bearer\n//     (PAS automatiquement envoyé par le navigateur)\n//   • Origin filtrée par CORS strict\n//\n// Le risque CSRF existe quand un cookie de session est\n// envoyé automatiquement par le navigateur sur un domaine\n// tiers. Ici, le client doit explicitement attacher le Bearer\n// token → pas de surface d'attaque CSRF.">
+          <div class="label">CSRF</div><div class="value">Désactivé (Bearer header)</div>
+        </div>
+        <div class="card has-tooltip"
+             data-code-title="Upload — détection MIME réelle (Apache Tika)"
+             data-code-subtitle="LivreImageStorageService.java"
+             data-tooltip="// Validation : NE PAS faire confiance à l'extension\n// envoyée par le client (qui peut être falsifiée).\nTika tika = new Tika();\nString detectedMime = tika.detect(file.getInputStream());\n\nif (!ALLOWED_MIMES.contains(detectedMime)) {\n  throw new InvalidFileException(\n    &quot;Type de fichier non autorisé : &quot; + detectedMime\n  );\n}\n\n// ALLOWED_MIMES = { &quot;image/jpeg&quot;, &quot;image/png&quot;, &quot;image/webp&quot; }\n//\n// Tika lit les premiers octets du fichier et identifie le\n// vrai type. Impossible de berner avec un .exe renommé .jpg :\n// Tika détectera &quot;application/x-msdownload&quot;.">
+          <div class="label">Upload</div><div class="value">Apache Tika sur contenu réel</div>
+        </div>
+        <div class="card has-tooltip"
+             data-code-title="Path traversal — protection multi-niveaux"
+             data-code-subtitle="LivreImageStorageService.java"
+             data-tooltip="// 1. Nom de fichier généré côté serveur (UUID), JAMAIS\n//    le nom envoyé par le client.\nString filename = UUID.randomUUID() + extension;\n\n// 2. Résolution + normalisation du chemin\nPath baseDir = Paths.get(uploadDir).toAbsolutePath().normalize();\nPath target  = baseDir.resolve(filename).normalize();\n\n// 3. Vérification que le chemin reste dans baseDir\nif (!target.startsWith(baseDir)) {\n  throw new SecurityException(\n    &quot;Tentative de path traversal détectée&quot;\n  );\n}\n\nFiles.copy(file.getInputStream(), target);\n\n// Bloque ../../etc/passwd, .././../home, etc.">
+          <div class="label">Path traversal</div><div class="value">Normalisation + UUID</div>
+        </div>
+      </div>`,
+    notes: [
+      'Couverture OWASP Top 10',
+      'Tika : détection sur contenu binaire, pas extension',
+      'Zero-knowledge sur passwords',
+      'À l\'oral : survoler une case déclenche un tooltip avec l\'extrait de code → utile si le jury creuse un item précis'
+    ]
+  },
+  {
+    type: 'content', targetSec: 120,
+    title: "Format d'erreur unifié",
+    html: `
+      <h2>Format d'erreur unifié</h2>
+      <div class="cols" style="gap:14px; align-items:flex-start;">
+        <div style="flex:1.1;">
+          <h3 style="margin-top:0; margin-bottom:6px; font-size:14px;">Chaîne back ↔ front</h3>
+<pre style="font-size:11.5px; line-height:1.35; margin:0;">Service métier
+  └─ lève ─▶ Exception custom
+              │
+              ▼
+       <span style="color:var(--cyan);">@RestControllerAdvice</span>
+              │
+              ▼
+       <span style="color:var(--orange);">ApiErrorFactory</span>
+              │
+              ▼
+       JSON unifié 4xx/5xx
+   ────────────────────────
+              │
+              ▼
+   Front : <span style="color:var(--cyan);">http()</span> wrapper
+              │
+              ▼
+       <span style="color:var(--orange);">ApiThrownError</span>
+              │
+              ▼
+       <span style="color:var(--yellow);">extractHttpErrorMessage()</span></pre>
+
+          <h3 style="margin-top:10px; margin-bottom:4px; font-size:14px;">Cascade de 4 priorités</h3>
+          <ol style="font-size:12px; line-height:1.45; margin:0; padding-left:20px;">
+            <li><code>fieldErrors</code> (validation Jakarta)</li>
+            <li><code>overrides</code> par page</li>
+            <li>Défauts transverses (0, 403, 5xx…)</li>
+            <li><code>api.message</code> → <code>api.error</code> → fallback</li>
+          </ol>
+        </div>
+
+        <div style="flex:1.2;">
+          <h3 style="margin-top:0; margin-bottom:4px; font-size:14px;">Back · <code>ApiErrorFactory</code></h3>
+          <img class="zoomable" src="img/apierrorfactory.png" alt="Code ApiErrorFactory — construction du JSON unifié côté back" style="background:#0f172a; border:1px solid var(--border); border-radius:6px; width:100%; max-height:175px; object-fit:contain;">
+          <p style="font-size:10.5px; color:var(--fg-muted); margin:2px 0 8px 0; font-style:italic; text-align:center;">Construction du JSON unifié (timestamp, status, message, path, fieldErrors)</p>
+
+          <h3 style="margin-bottom:4px; font-size:14px;">Front · <code>extractHttpErrorMessage</code></h3>
+          <img class="zoomable" src="img/extrahttperrormessage.png" alt="Code extractHttpErrorMessage — cascade de priorités côté front" style="background:#0f172a; border:1px solid var(--border); border-radius:6px; width:100%; max-height:175px; object-fit:contain;">
+          <p style="font-size:10.5px; color:var(--fg-muted); margin:2px 0 0 0; font-style:italic; text-align:center;">Helper unique consommé par tous les composables · cascade 4 niveaux</p>
+        </div>
+      </div>`,
+    notes: [
+      'LE point fort technique (section 6.8)',
+      'Insister sur la séparation back/front',
+      'Si question : pourquoi 4 niveaux ? fieldErrors plus utiles que générique',
+      'Les 2 vignettes à droite = preuves IDE des 2 bouts de la chaîne (ApiErrorFactory back + extractHttpErrorMessage front)',
+      'Si jury demande à voir en grand : cliquer pour zoomer la vignette concernée',
+      '~140 lignes de duplication éliminées en centralisant extractHttpErrorMessage'
+    ]
+  },
+  {
+    type: 'content', targetSec: 120,
+    title: "Cas d'utilisation clé : créer un emprunt",
+    html: `
+      <h2>Cas d'utilisation clé : créer un emprunt</h2>
+      <div class="cols">
+        <div>
+          <h3>Scénario nominal</h3>
+          <ol>
+            <li>Adhérent ouvre la fiche livre</li>
+            <li>Clic sur « Emprunter »</li>
+            <li>Saisit une date de retour</li>
+            <li>Valide → <code>POST /api/emprunts</code></li>
+            <li>Service contrôle : rôle, livre, doublon, stock</li>
+            <li>Persistance + <code>201 Created</code></li>
+          </ol>
+          <h3>Scénarios d'erreur</h3>
+          <ul style="font-size:14px;">
+            <li><code>401</code> JWT expiré · <code>403</code> rôle non-ADHERENT</li>
+            <li><code>404</code> livre introuvable · <code>400</code> date invalide</li>
+            <li><code>409</code> déjà emprunté ou stock épuisé</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Diagramme de séquence</h3>
+          <img class="zoomable" src="img/diagramme-de-sequence.png" alt="diagramme de séquence" style="background-color: white; max-height:340px">
+        </div>
+      </div>`,
+    notes: [
+      'UC le plus représentatif (section 5.4)',
+      'Mobilise tous les aspects',
+      'Pourquoi 409 et pas 400 ? 409 = état du serveur, 400 = données mal formées',
+      'Enchaîner sur le zoom 409 qui suit, puis sur le code back'
+    ]
+  },
+  {
+    type: 'content', targetSec: 70,
+    title: 'Zoom : 409 — Règle métier',
+    html: `
+      <h2>Zoom diagramme : 409 — Stock épuisé (règle métier)</h2>
+      <div class="cols">
+        <div>
+          <h3>Étape 21 du séquence</h3>
+          <img class="zoomable" src="img/erreur-livre-indisponible.png" alt="Etape 21 - livre indisponible">
+          <p style="font-size:17px; color:var(--fg-muted); margin-top:8px;">Le service calcule la disponibilité dynamiquement (stock total − emprunts en cours). Si elle vaut 0, le métier rejette l'opération avec 409 Conflict.</p>
+        </div>
+        <div>
+          <h3>Implémentation Spring</h3>
+          <pre><code>if (livreService
+    .calculateDisponible(livre) <= 0) {
+  throw new EmpruntImpossibleException(
+    "Aucun exemplaire disponible " +
+    "pour ce livre"
+  );
+}</code></pre>
+          <p style="font-size:17px; color:var(--fg-muted); margin-top:8px;"><code>EmpruntImpossibleException</code> est interceptée par <code>EmpruntControllerAdvice</code> qui la traduit en <strong>409 Conflict</strong> — la requête est valide mais l'état du serveur la rejette.</p>
+        </div>
+      </div>`,
+    notes: [
+      "409 vs 400 : RFC 9110 — 400 = input malformé, 409 = conflit avec l'état du serveur",
+      "Stock dynamique = règle métier pure, pas de validation Jakarta possible",
+      "C'est exactement le rôle des exceptions custom : exprimer les invariants métier"
+    ]
+  },
+  {
+    type: 'content', targetSec: 120,
+    title: 'Zoom code : créer un emprunt (back)',
+    html: `
+      <h2>Zoom code : créer un emprunt (back)</h2>
+
+      <div class="cols" style="gap:14px;">
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">EmpruntController.java <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— couche API (sait parler HTTP)</span></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.4; margin:0; overflow:auto; max-height:260px;"><code>@RestController
+@RequestMapping(<span style="color:var(--cyan);">ApiPaths.EMPRUNTS</span>)
+@RequiredArgsConstructor
+public class EmpruntController {
+
+  private final EmpruntService empruntService;
+
+  <span style="color:var(--orange);">@PostMapping</span>
+  <span style="color:var(--orange);">@ResponseStatus(HttpStatus.CREATED)</span>
+  public EmpruntDto.EmpruntResponse create(
+      <span style="color:var(--cyan);">@Valid</span> @RequestBody
+      EmpruntDto.CreateEmpruntRequest req
+  ) {
+    return empruntService.create(req);
+  }
+}</code></pre>
+          <p style="font-size:13px; color:var(--fg-muted); margin-top:6px;">→ 7 lignes utiles. Aucune règle métier ici.</p>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">EmpruntService.java <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— couche métier (ignore HTTP)</span></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.4; margin:0; overflow:auto; max-height:380px;"><code><span style="color:var(--orange);">@Transactional</span>
+<span style="color:var(--orange);">@PreAuthorize("hasRole('ADHERENT')")</span>   <span style="color:var(--green);">// ① Rôle → 403</span>
+public EmpruntResponse create(CreateEmpruntRequest req) {
+
+  Utilisateur user = authorizationService
+      .requireCurrentUser();
+
+  Livre livre = livreRepository.findById(req.livreId())
+      <span style="color:var(--cyan);">.orElseThrow(()</span>                    <span style="color:var(--green);">// ② Livre → 404</span>
+        -> new LivreIsNotExistsException(req.livreId()));
+
+  if (empruntRepository                              <span style="color:var(--green);">// ③ Doublon → 409</span>
+      .existsByUtilisateurIdAndLivreIdAndStatut(
+          user.getId(), livre.getId(),
+          StatutEmprunt.EN_COURS)) {
+    throw new <span style="color:var(--yellow);">EmpruntImpossibleException</span>(
+      "Déjà emprunté");
+  }
+
+  if (livreService.calculateDisponible(livre) &lt;= 0){<span style="color:var(--green);"> // ④ Stock → 409</span>
+    throw new <span style="color:var(--yellow);">EmpruntImpossibleException</span>(
+      "Aucun exemplaire disponible");
+  }
+
+  Emprunt e = new Emprunt();
+  e.setUtilisateur(user);  e.setLivre(livre);
+  e.setDateEmprunt(LocalDate.now());
+  e.setDateRetourPrevue(req.dateRetourPrevue());
+  e.setStatut(StatutEmprunt.EN_COURS);
+
+  return toResponse(empruntRepository.save(e));     <span style="color:var(--green);">// 201</span>
+}</code></pre>
+        </div>
+      </div>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Montrez le code de votre fonctionnalité Back"',
+      'Structure Problème → Définition → Mise en œuvre → Justification',
+      'Lire le code à l\'écran, ne pas le paraphraser',
+      'Insister sur les 4 numérotés ① ② ③ ④ — c\'est l\'argument central',
+      '@PreAuthorize AVANT que la méthode tourne = pas de logique exécutée si rôle KO',
+      'Les exceptions custom sont métier (LivreIsNotExists, EmpruntImpossible), pas techniques',
+      'orElseThrow = pattern Optional, pas de null check à la main',
+      'Si on me demande pourquoi pas une transaction propagée dans le controller : la transaction est purement métier, le controller ne sait rien de la base'
+    ]
+  },
+  {
+    type: 'content', targetSec: 120,
+    title: 'Zoom code : créer un emprunt (front)',
+    html: `
+      <h2>Zoom code : créer un emprunt (front)</h2>
+
+      <div class="cols" style="gap:14px;">
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">① empruntsService.ts <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— couche service (parle HTTP)</span></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.4; margin:0; overflow:auto; max-height:130px;"><code>export async function createEmprunt(
+  payload: CreateEmpruntRequest
+): Promise&lt;Emprunt&gt; {
+  const dto = await <span style="color:var(--cyan);">http</span>&lt;EmpruntResponse&gt;(
+    "/api/emprunts",
+    { method: "POST", body: payload, auth: true }
+  );
+  return toEmprunt(dto);   <span style="color:var(--green);">// DTO → model UI</span>
+}</code></pre>
+
+          <h3 style="font-size:15px; margin:14px 0 6px 0;">② useCataloguePage.ts <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— composable (orchestre)</span></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.4; margin:0; overflow:auto; max-height:280px;"><code>async function submitBorrow(payload) {
+  if (!canBorrow(selectedItem.value)) {
+    borrowErrorMessage.value =                   <span style="color:var(--green);">// garde locale</span>
+      "Action réservée aux adhérents";
+    return;
+  }
+
+  borrowLoading.value = true;
+  try {
+    await <span style="color:var(--cyan);">createEmprunt</span>({
+      livreId: payload.livreId,
+      dateRetourPrevue: payload.dateRetourPrevue,
+    });
+    <span style="color:var(--cyan);">push</span>("success", "Emprunt créé");      <span style="color:var(--green);">// toast OK</span>
+    borrowModalRef.value?.close();
+    await fetchCatalogue();                      <span style="color:var(--green);">// refresh</span>
+  } catch (err) {
+    const msg = <span style="color:var(--yellow);">extractDefaultApiErrorMessage</span>(
+      err, "Impossible de créer l'emprunt"
+    );
+    <span style="color:var(--cyan);">push</span>("error", msg);                    <span style="color:var(--green);">// toast KO</span>
+  } finally {
+    borrowLoading.value = false;
+  }
+}</code></pre>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">③ EmpruntCreateModal.vue <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— composant (UI)</span></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.4; margin:0; overflow:auto; max-height:230px;"><code>&lt;AppModal ref="modalRef" title="Emprunter un livre"&gt;
+  &lt;p&gt;{{ item?.titre }}&lt;/p&gt;
+
+  &lt;input v-model="dateRetourPrevue"
+         type="date"
+         <span style="color:var(--cyan);">:min</span>="minDate"     <span style="color:var(--green);">// HTML5 validation</span>
+         :disabled="loading" /&gt;
+
+  &lt;template #actions&gt;
+    &lt;button :disabled="loading || !canSubmit"
+            @click="<span style="color:var(--cyan);">submit</span>"&gt;
+      {{ loading ? "Emprunt..." : "Confirmer" }}
+    &lt;/button&gt;
+  &lt;/template&gt;
+&lt;/AppModal&gt;</code></pre>
+
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.4; margin-top:10px; overflow:auto; max-height:180px;"><code>const canSubmit = <span style="color:var(--cyan);">computed</span>(() =&gt;
+  !!props.item?.livreId &amp;&amp; !!dateRetourPrevue.value
+);
+
+function submit() {
+  emit("submit", {                               <span style="color:var(--green);">// → composable</span>
+    livreId: props.item.livreId,
+    dateRetourPrevue: dateRetourPrevue.value,
+  });
+}</code></pre>
+        </div>
+      </div>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Montrez le code de votre fonctionnalité Front"',
+      '3 couches numérotées ① service ② composable ③ component',
+      'Service = parle HTTP, mappe DTO → model. Aucune logique métier.',
+      'Composable = orchestre (garde locale, call service, toast, refresh). C\'est lui qui coordonne.',
+      'Component = UI pure, émet un event "submit", ne sait pas comment l\'emprunt est créé.',
+      'extractDefaultApiErrorMessage = c\'est le helper centralisé dont je parle sur la slide format d\'erreur',
+      ':min="minDate" sur l\'input date = validation HTML5 native, défense-en-profondeur avec le @FutureOrPresent côté back',
+      'Si jury creuse : pourquoi pas Pinia ? → useCataloguePage suffit, état local à la page, pas besoin d\'un store global pour ça'
+    ]
+  },
+  {
+    type: 'content', targetSec: 90,
+    title: 'Démo live : emprunter un livre',
+    html: `
+      <h2>Démo live : emprunter un livre</h2>
+      <div style="display:flex; flex-direction:column; gap:14px; align-items:stretch;">
+        <iframe
+          src="https://bibliospace.florianchague.dev/catalogue"
+          loading="lazy"
+          style="width:100%; height:560px; border:1px solid var(--border); border-radius:10px; background:#0f172a;"
+          title="BiblioSpace — Catalogue (démo live)"
+          referrerpolicy="no-referrer"
+        ></iframe>
+        <div style="display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap;">
+          <button
+            type="button"
+            onclick="(function(b){const v='sarah.lefevre@library.local';navigator.clipboard.writeText(v).then(()=>{const o=b.innerHTML;b.innerHTML='✅ Email copié';setTimeout(()=>b.innerHTML=o,1200);});})(this)"
+            style="background:#0f172a; border:1px solid var(--border); color:var(--fg); padding:8px 14px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;"
+            title="Cliquer pour copier l'email"
+          >
+            📋 <code style="background:none; color:var(--cyan); padding:0;">sarah.lefevre@library.local</code>
+          </button>
+          <button
+            type="button"
+            onclick="(function(b){const v='DgO/65P3ZbDtWJmHLTx4NEGftSz3xGO5';navigator.clipboard.writeText(v).then(()=>{const o=b.innerHTML;b.innerHTML='✅ Mot de passe copié';setTimeout(()=>b.innerHTML=o,1200);});})(this)"
+            style="background:#0f172a; border:1px solid var(--border); color:var(--fg); padding:8px 14px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit;"
+            title="Cliquer pour copier le mot de passe"
+          >
+            📋 <code style="background:none; color:var(--orange); padding:0;">••••••••••••••••</code>
+          </button>
+          <a
+            href="https://bibliospace.florianchague.dev/catalogue"
+            target="_blank"
+            rel="noopener"
+            style="background:var(--orange); color:#0b1020; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:700; text-decoration:none;"
+          >
+            🔗 Nouvel onglet
+          </a>
+        </div>
+      </div>`,
+    notes: [
+      "Démo en live du chemin nominal (Adhérent → Catalogue → Emprunter → toast succès)",
+      "Identifiants : sarah.lefevre@library.local — clic pour copier",
+      "Si l'iframe ne charge pas (CSP / X-Frame-Options du serveur), ouvrir l'onglet et basculer en plein écran navigateur",
+      "Si la démo plante : pivoter vers les zooms exceptions qui suivent (403, 404, 409)"
+    ]
+  },
+  {
+    type: 'content', targetSec: 90,
+    title: 'Accessibilité — preuves dans le code',
+    html: `
+      <h2>Accessibilité — preuves dans le code</h2>
+      <div class="cols">
+        <div>
+          <h3>1. Modal natif HTML5 <code>&lt;dialog&gt;</code></h3>
+          <p style="font-size:14px; color:var(--fg-muted); margin:4px 0 6px 0;">Focus trap + Escape + backdrop = gratuits par le navigateur, pas de JS custom.</p>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; overflow:auto; max-height:140px; margin:0;"><code>&lt;dialog ref="dialogRef" class="modal" @close="onClose"&gt;
+  &lt;div class="modal-box"&gt; ... &lt;/div&gt;
+  &lt;form method="dialog" class="modal-backdrop"&gt;
+    &lt;button type="button" <span style="color:var(--cyan);">aria-label="Fermer"</span>&gt;
+      close
+    &lt;/button&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;</code></pre>
+
+          <h3 style="margin-top:14px;">2. Toasts annoncés au lecteur d'écran</h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; overflow:auto; max-height:120px; margin:0;"><code>&lt;div class="toast-region"
+     <span style="color:var(--cyan);">aria-live="polite"</span>
+     <span style="color:var(--cyan);">aria-atomic="false"</span>&gt;
+  &lt;div :<span style="color:var(--cyan);">role</span>="item.type === 'error' ? 'alert' : 'status'"
+       :<span style="color:var(--cyan);">aria-label</span>="\`Fermer: \${item.message}\`"&gt;
+    ...
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </div>
+
+        <div>
+          <h3>3. Formulaire avec erreurs annoncées</h3>
+          <p style="font-size:14px; color:var(--fg-muted); margin:4px 0 6px 0;"><code>aria-invalid</code> + <code>aria-describedby</code> + <code>role="alert"</code> + <code>aria-live="assertive"</code>.</p>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; overflow:auto; max-height:200px; margin:0;"><code>&lt;input id="login-email" v-model="email" type="email"
+       <span style="color:var(--cyan);">:aria-invalid</span>="formError ? 'true' : 'false'"
+       <span style="color:var(--cyan);">aria-describedby</span>="login-form-error" /&gt;
+
+&lt;div v-if="formError"
+     id="login-form-error"
+     <span style="color:var(--cyan);">role="alert"</span>
+     <span style="color:var(--cyan);">aria-live="assertive"</span>&gt;
+  {{ formError }}
+&lt;/div&gt;</code></pre>
+
+          <h3 style="margin-top:14px;">4. Navigation principale</h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:12px; overflow:auto; max-height:120px; margin:0;"><code>&lt;button <span style="color:var(--cyan);">aria-label</span>="Ouvrir le menu"
+        <span style="color:var(--cyan);">aria-controls</span>="mobile-nav"
+        <span style="color:var(--cyan);">:aria-expanded</span>="mobileOpen ? 'true' : 'false'"&gt;
+&lt;nav <span style="color:var(--cyan);">aria-label</span>="Navigation principale"&gt;</code></pre>
+
+          <div style="margin-top:14px; padding:10px 14px; background:rgba(74,222,128,0.10); border:1px solid var(--green); border-radius:8px;">
+            <strong style="color:var(--green);">✅ Audit Skynet</strong>
+            <span style="color:var(--fg);">: 100% WCAG 2.0 / 2.1 / 2.2 niveau AA</span>
+          </div>
+        </div>
+      </div>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Pas d\'Accessibilité ?"',
+      'Réponse : 4 patterns concrets, code à l\'écran, plus l\'audit Skynet à 100% WCAG',
+      'Insister : pas juste des bibliothèques accessibles, mais des attributs ARIA explicitement posés là où DaisyUI ne suffit pas (toasts, formulaires)',
+      'Le <dialog> natif est un choix volontaire : focus trap + Escape gérés par le navigateur, donc moins de code custom à maintenir et plus fiable',
+    ]
+  },
+  {
+    type: 'content', targetSec: 90,
+    title: 'Tests à 3 niveaux',
+    html: `
+      <h2>Tests à 3 niveaux</h2>
+      <div class="card-grid">
+        <div class="card">
+          <div class="label">Niveau 1 — Unitaire</div>
+          <div class="value">JUnit 5 + Mockito</div>
+          <p style="font-size:16px; color:var(--fg-muted); margin-top:8px;">Services isolés, repositories stubés, ArgumentCaptor pour valider les écritures.</p>
+        </div>
+        <div class="card">
+          <div class="label">Niveau 2 — Intégration</div>
+          <div class="value">Testcontainers + MySQL réel</div>
+          <p style="font-size:16px; color:var(--fg-muted); margin-top:8px;">Vrai MySQL 8.4 éphémère. JPQL custom validée sur le moteur de prod, pas H2.</p>
+        </div>
+        <div class="card">
+          <div class="label">Niveau 3 — E2E</div>
+          <div class="value">Cypress</div>
+          <p style="font-size:16px; color:var(--fg-muted); margin-top:8px;">Vrai navigateur. Arrange / Act / Assert. Scénarios login, emprunt, retour.</p>
+        </div>
+      </div>
+      <img style="max-height: 300px" class="zoomable" src="img/test-e2e.png" alt="Test end 2 end">
+      `,
+    notes: ['Pourquoi pas H2 ? collation, LIKE, types pas fidèles à MySQL', 'Test qui passe sur H2 mais foire en prod = fausse assurance', 'Enchaîner sur la slide zoom Cypress derrière']
+  },
+  {
+    type: 'content', targetSec: 120,
+    title: 'Zoom code : test E2E Cypress',
+    html: `
+      <h2>Zoom code : test E2E Cypress</h2>
+
+      <div class="cols" style="gap:14px;">
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">① <code>cy.login()</code> custom — auth API-based</h3>
+          <p style="font-size:13px; color:var(--fg-muted); margin:0 0 6px 0;">Bypass du formulaire UI (race condition Vue hydration). Injection JWT dans <code>localStorage</code> avant boot.</p>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:340px;"><code>Cypress.Commands.add("login", () =&gt; {
+  cy.<span style="color:var(--cyan);">fixture</span>("user").then((user) =&gt; {
+    cy.<span style="color:var(--cyan);">request</span>({                       <span style="color:var(--green);">// POST direct</span>
+      method: "POST",
+      url: \`\${API_BASE_URL}/api/auth/login\`,
+      body: { email: user.email,
+              password: user.motDePasse },
+    }).then((response) =&gt; {
+      const token = response.body.token;
+      const authState = <span style="color:var(--yellow);">buildAuthStateFromToken</span>(
+        token, user.email
+      );
+
+      cy.visit("/", {
+        <span style="color:var(--orange);">onBeforeLoad</span>(win) {            <span style="color:var(--green);">// AVANT boot Vue</span>
+          win.localStorage.setItem(
+            AUTH_STORAGE_KEY,
+            JSON.stringify(authState)
+          );
+        },
+      });
+      cy.url().should("not.include", "/login");
+    });
+  });
+});</code></pre>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">② Test 409 — livre indisponible (déterministe)</h3>
+          <p style="font-size:13px; color:var(--fg-muted); margin:0 0 6px 0;"><code>cy.intercept</code> force <code>quantiteDisponible: 0</code> sur le 1er livre → assert bouton désactivé.</p>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:340px;"><code>describe("Emprunt", () =&gt; {
+  beforeEach(() =&gt; { cy.<span style="color:var(--cyan);">login</span>(); });
+
+  it("refuse l'emprunt si livre indisponible", () =&gt; {
+    <span style="color:var(--green);">// ARRANGE — force quantiteDisponible=0</span>
+    cy.<span style="color:var(--cyan);">intercept</span>("GET", "**/api/catalogue",
+      (req) =&gt; {
+        req.continue((res) =&gt; {
+          if (res.body.length &gt; 0) {
+            res.body[0].<span style="color:var(--yellow);">quantiteDisponible = 0</span>;
+            res.body[0].emprunteParUtilisateur = false;
+          }
+        });
+      }
+    ).as("catalogue");
+
+    cy.visit("/catalogue");
+    cy.wait("@catalogue");
+
+    <span style="color:var(--green);">// ASSERT — bouton désactivé</span>
+    cy.get("table tbody tr").first().within(() =&gt; {
+      cy.contains("button", "Emprunter")
+        .should("<span style="color:var(--yellow);">be.disabled</span>");
+    });
+  });
+});</code></pre>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--fg-muted); margin-top:10px;">Pattern <strong>Arrange / Act / Assert</strong> · Test 100% déterministe via <code>cy.intercept</code> · Login via API → 200&nbsp;ms vs 2&nbsp;s par formulaire UI</p>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Montrez la configuration de votre test E2E"',
+      'Structure 4 temps en tête (Problème → Définition → Mise en œuvre → Justification)',
+      '① cy.login() = pattern API-based, contourne une race condition Vue hydration où cy.type() partait avant que v-model ne capture',
+      'Décodage du JWT → reconstruction de AuthUserState identique à useAuth.login() → injection localStorage AVANT le boot via onBeforeLoad',
+      'Résultat : 200ms au lieu de 2s par login UI, ET 100% fiable (plus de flaky tests)',
+      '② cy.intercept = pattern qui rend les tests déterministes sans dépendre du seed aléatoire DemoDataSeeder',
+      'Pattern Arrange-Act-Assert appliqué : ARRANGE (intercept), pas d\'ACT explicite (le rendu suffit), ASSERT (bouton désactivé)',
+      'Le test prouve que le front respecte la règle métier serveur même côté UI (défense en profondeur)',
+      'Si jury demande pourquoi pas Playwright : Cypress avait déjà la communauté et la doc plus mature au démarrage du projet'
+    ]
+  },
+  {
+    type: 'content', targetSec: 120,
+    title: 'Zoom code : docker-compose.prod.yaml',
+    html: `
+      <h2>Zoom code : docker-compose.prod.yaml</h2>
+
+      <div class="cols" style="gap:14px;">
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">① bibliospace-db <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— MySQL, isolée du monde</span></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:280px;"><code>bibliospace-db:
+  image: <span style="color:var(--cyan);">mysql:8.4</span>
+  restart: unless-stopped
+  environment:
+    MYSQL_DATABASE: \${MYSQL_DATABASE}
+    MYSQL_USER: \${MYSQL_USER}
+    MYSQL_PASSWORD: \${MYSQL_PASSWORD}
+  <span style="color:var(--green);"># PAS de ports: → la BDD n'est joignable</span>
+  <span style="color:var(--green);"># QUE par les autres conteneurs du réseau</span>
+  volumes:
+    - db_data:/var/lib/mysql
+  mem_limit: <span style="color:var(--yellow);">256m</span>          <span style="color:var(--green);"># VM 2 Gi RAM</span>
+  command:
+    - --innodb-buffer-pool-size=64M
+    - --max-connections=30
+    - --performance-schema=OFF
+  <span style="color:var(--orange);">healthcheck</span>:
+    test: ["CMD", "mysqladmin", "ping", ...]
+    interval: 10s
+    retries: 10
+  networks:
+    - <span style="color:var(--cyan);">bibliospace_net</span></code></pre>
+
+          <h3 style="font-size:15px; margin:10px 0 6px 0;">③ Réseau + volumes</h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:110px;"><code>networks:
+  <span style="color:var(--cyan);">bibliospace_net</span>:
+    driver: bridge       <span style="color:var(--green);"># réseau privé</span>
+
+volumes:
+  db_data:    { name: bibliospace_db_data }
+  uploads:    { name: bibliospace_uploads }</code></pre>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">② bibliospace-back <span style="color:var(--fg-muted); font-weight:normal; font-size:13px;">— Spring Boot, derrière nginx</span></h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:340px;"><code>bibliospace-back:
+  image: <span style="color:var(--cyan);">\${GHCR_NAMESPACE}/bibliospace-back:\${IMAGE_TAG:-latest}</span>
+  restart: unless-stopped
+  <span style="color:var(--orange);">depends_on</span>:
+    bibliospace-db:
+      condition: <span style="color:var(--yellow);">service_healthy</span>   <span style="color:var(--green);"># attend BDD prête</span>
+  environment:
+    SPRING_DATASOURCE_URL:
+      jdbc:mysql://<span style="color:var(--cyan);">bibliospace-db</span>:3306/\${MYSQL_DATABASE}
+    APP_JWT_PUBLIC_KEY_LOCATION:  file:/app/keys/jwt-public.pem
+    APP_JWT_PRIVATE_KEY_LOCATION: file:/app/keys/jwt-private.pem
+  ports:
+    - <span style="color:var(--yellow);">"127.0.0.1:3021:8080"</span>   <span style="color:var(--green);"># loopback only</span>
+  volumes:
+    - uploads:/uploads
+    - app_data:/app/data
+    - <span style="color:var(--cyan);">./keys:/app/keys:ro</span>      <span style="color:var(--green);"># clés JWT read-only</span>
+  networks:
+    - bibliospace_net
+
+bibliospace-front:
+  image: \${GHCR_NAMESPACE}/bibliospace-front:\${IMAGE_TAG:-latest}
+  environment:
+    NUXT_PUBLIC_API_BASE: ""    <span style="color:var(--green);"># même origine que back via nginx</span>
+  ports:
+    - <span style="color:var(--yellow);">"127.0.0.1:3020:3000"</span>
+  networks:
+    - bibliospace_net</code></pre>
+        </div>
+      </div>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Montrer votre fichier docker-compose"',
+      'Structure Problème → Définition → Mise en œuvre → Justification (pour le script)',
+      '① MySQL : PAS de mapping de port → inatteignable depuis Internet. Seuls les conteneurs du réseau bibliospace_net peuvent l\'atteindre via bibliospace-db:3306',
+      '② Back : binding 127.0.0.1 → nginx est la seule porte d\'entrée. Les clés JWT bind-mountées en read-only (best practice secrets, hors du JAR)',
+      '③ Réseau : un seul bridge interne. Si nginx est compromis, l\'attaquant ne traverse pas le réseau vers la BDD',
+      'mem_limit 256m sur MySQL : VM contrainte (2 Gi), évite que MySQL ne grossisse au point d\'étouffer le back (vu en prod après 25h)',
+      'depends_on + service_healthy : le back ne démarre pas avant que la BDD réponde au mysqladmin ping → pas de race condition au boot',
+      'Si jury demande pourquoi pas Kubernetes : 1 VM, 3 conteneurs, pas de scale horizontal nécessaire → Compose est l\'outil adapté à la taille'
+    ]
+  },
+  {
+    type: 'content', targetSec: 60,
+    title: 'Pipeline CI/CD',
+    html: `
+      <h2>Pipeline CI/CD</h2>
+      <pre>push main ──┐
+            ▼
+       ┌─────────┐
+       │ prepare │  (namespace GHCR lowercase)
+       └────┬────┘
+            │
+   ┌────────┴────────┐
+   ▼                 ▼
+┌──────────┐   ┌──────────┐
+│  build-  │   │  build-  │   Build multi-stage Docker
+│ backend  │   │ frontend │   Push GHCR :latest + :sha
+└────┬─────┘   └─────┬────┘
+     │               │
+     └───────┬───────┘
+             ▼
+        ┌─────────┐
+        │ deploy  │   SSH + rsync deploy/ + .env
+        └────┬────┘   Injection clés RSA via stdin
+             │        docker compose pull + up -d
+             ▼        Smoke tests (polling 120s)
+       Production</pre>
+      <p><span class="tag">Durée typique</span> 2 à 4 min (cache GHA chaud) · 6 min cold start</p>`,
+    notes: ['Aucun secret en clair', 'Force-recreate + pull always = garantie image fraîche', '11 secrets configurés', 'Enchaîner sur la slide zoom code derrière']
+  },
+  {
+    type: 'content', targetSec: 120,
+    title: 'Zoom code : .github/workflows/build-and-push.yml',
+    html: `
+      <h2>Zoom code : .github/workflows/build-and-push.yml</h2>
+
+      <div class="cols" style="gap:14px;">
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">① Déclencheur sélectif</h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:160px;"><code>on:
+  <span style="color:var(--cyan);">push</span>:
+    branches: [main]
+    <span style="color:var(--orange);">paths</span>:                  <span style="color:var(--green);"># filtrage</span>
+      - 'library-backend/**'
+      - 'library-frontend/**'
+      - 'deploy/**'
+      - '.github/workflows/**'
+  <span style="color:var(--cyan);">workflow_dispatch</span>:           <span style="color:var(--green);"># re-deploy manuel</span></code></pre>
+
+          <h3 style="font-size:15px; margin:10px 0 6px 0;">② Build & push GHCR (2 tags)</h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:280px;"><code>build-backend:
+  needs: prepare
+  permissions:
+    packages: write             <span style="color:var(--green);"># push GHCR</span>
+  steps:
+    - uses: <span style="color:var(--cyan);">actions/checkout@v4</span>
+    - uses: <span style="color:var(--cyan);">docker/setup-buildx-action@v3</span>
+    - uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: \${{ github.actor }}
+        password: \${{ <span style="color:var(--yellow);">secrets.GITHUB_TOKEN</span> }}
+    - uses: docker/build-push-action@v6
+      with:
+        context: ./library-backend
+        push: true
+        tags: |
+          ghcr.io/\${{ ns }}/bibliospace-back:<span style="color:var(--orange);">latest</span>
+          ghcr.io/\${{ ns }}/bibliospace-back:<span style="color:var(--orange);">\${{ github.sha }}</span>
+        <span style="color:var(--cyan);">cache-from</span>: type=gha,scope=back
+        <span style="color:var(--cyan);">cache-to</span>:   type=gha,scope=back,mode=max</code></pre>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px; margin-bottom:6px;">③ Deploy · injection des secrets via stdin</h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:220px;"><code>- name: Injection des clés RSA JWT
+  env:
+    APP_JWT_PRIVATE_KEY: \${{ <span style="color:var(--yellow);">secrets.APP_JWT_PRIVATE_KEY</span> }}
+  run: |
+    ssh -i ~/.ssh/deploy_key \$USER@\$HOST \\
+      "cat &gt; ~/bibliospace/keys/jwt-private.pem" \\
+      <span style="color:var(--cyan);">&lt;&lt;&lt; "\$APP_JWT_PRIVATE_KEY"</span>   <span style="color:var(--green);"># stdin</span>
+
+- name: Pull et restart
+  run: |
+    ssh ... &lt;&lt; 'EOF'
+      docker compose --env-file .env pull
+      docker compose --env-file .env up -d \\
+        <span style="color:var(--yellow);">--force-recreate --pull always</span>
+    EOF</code></pre>
+          <p style="font-size:12px; color:var(--fg-muted); margin-top:4px;">
+            Les secrets transitent par <code>env:</code> + <code>stdin</code> → jamais visibles dans <code>ps</code> ni dans les logs SSH.
+          </p>
+
+          <h3 style="font-size:15px; margin:10px 0 6px 0;">④ Smoke test polling actif</h3>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:10px; font-family:'JetBrains Mono',monospace; font-size:11.5px; line-height:1.4; margin:0; overflow:auto; max-height:160px;"><code>- name: Smoke tests
+  run: |
+    for i in $(seq 1 24); do          <span style="color:var(--green);"># 24×5s = 120s</span>
+      if curl --fail --max-time 5 -s -o /dev/null \\
+           https://.../v3/api-docs; then
+        echo "Back prêt après $((i*5))s"; break
+      fi
+      [ "$i" = "24" ] &amp;&amp; exit 1   <span style="color:var(--yellow);"># abort</span>
+      sleep 5
+    done</code></pre>
+        </div>
+      </div>
+
+      <div style="margin-top:10px; background:rgba(0,229,255,0.06); border-left:3px solid var(--cyan); border-radius:0 6px 6px 0; padding:8px 12px;">
+        <p style="font-size:12px; color:var(--cyan); margin:0 0 4px 0; font-weight:600;">⑤ Ce que le step ③ déploie réellement · <code>deploy/docker-compose.prod.yaml</code></p>
+<pre style="background:#0f172a; border:1px solid var(--border); border-radius:6px; padding:8px 10px; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.4; margin:0; overflow:auto; max-height:120px;"><code>services:
+  bibliospace-db:    { image: <span style="color:var(--cyan);">mysql:8.4</span>,  <span style="color:var(--yellow);"># pas de ports → BDD isolée</span> ... }
+  bibliospace-back:  { image: <span style="color:var(--cyan);">\${GHCR_NAMESPACE}/bibliospace-back:\${IMAGE_TAG:-latest}</span>,
+                       ports: ["<span style="color:var(--yellow);">127.0.0.1:3021:8080</span>"],   <span style="color:var(--green);"># loopback only</span>
+                       volumes: ["./keys:/app/keys:ro"] }   <span style="color:var(--green);"># clés JWT</span>
+  bibliospace-front: { image: <span style="color:var(--cyan);">\${GHCR_NAMESPACE}/bibliospace-front:\${IMAGE_TAG:-latest}</span>,
+                       ports: ["<span style="color:var(--yellow);">127.0.0.1:3020:3000</span>"] }
+networks: { bibliospace_net: { driver: bridge } }    <span style="color:var(--green);"># réseau privé</span></code></pre>
+      </div>`,
+    notes: [
+      'Slide ajoutée suite au retour oral blanc — "Montrez les fichiers de configuration de votre CI/CD"',
+      '① Trigger : push sur main MAIS uniquement si paths matchent (évite les workflows inutiles sur du markdown)',
+      '② 2 tags simultanés : "latest" pour le déploiement + "github.sha" pour le rollback (revenir à un SHA précis)',
+      'cache-from/cache-to gha = cache GitHub Actions, gain ~50% sur le build du back',
+      '③ secrets via env: + stdin = jamais en clair dans les logs ni dans ps -ef. C\'est le détail qui prouve la rigueur sécurité',
+      '--force-recreate + --pull always = garantit que ce qui tourne en prod EST l\'image qu\'on vient de pusher',
+      '④ Polling au lieu de sleep statique : Spring Boot met 60-90s à booter (seeder), un sleep aveugle de 25s donnait des faux 502',
+      'Si jury creuse pourquoi pas GitOps (ArgoCD) : 1 VM, pas de cluster K8s, donc overkill — Compose + SSH est l\'outil adapté'
+    ]
+  },
+  {
+    type: 'content', targetSec: 45,
+    title: 'Mise en production',
+    html: `
+      <h2>Mise en production</h2>
+      <div class="cols">
+        <div>
+          <h3>Hébergement</h3>
+          <ul>
+            <li><strong>VM Alibaba Cloud</strong> (Ubuntu 24.04)</li>
+            <li>2 vCPU / 2 GiB RAM</li>
+            <li>Domaine <code>bibliospace.florianchague.dev</code></li>
+            <li>Let's Encrypt + Certbot auto-renew</li>
+            <li>User SSH dédié <code>deploy-bibliospace</code></li>
+          </ul>
+          <h3>Secrets (11 au total)</h3>
+          <ul>
+            <li>SSH (key + host + user)</li>
+            <li>MySQL (root + applicatif)</li>
+            <li>3 passwords seed (rôles démo)</li>
+            <li>GHCR PAT (read:packages)</li>
+            <li>2 clés RSA JWT</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Sécurité réseau</h3>
+          <ul>
+            <li>BDD <strong>non exposée</strong> (réseau Docker interne)</li>
+            <li>Back &amp; front <strong>bindés sur 127.0.0.1</strong></li>
+            <li>TLS terminé chez nginx (HTTPS forcé)</li>
+          </ul>
+          <h3>Smoke tests</h3>
+          <p>Polling actif jusqu'à 120s sur <code>/v3/api-docs</code> puis test du front. Échec = pipeline rouge.</p>
+        </div>
+      </div>`,
+    notes: ['Polling 120s remplace sleep 25s (faux 502)', 'Clés JWT injectées au runtime, jamais dans image']
+  },
+  {
+    type: 'content', targetSec: 90,
+    title: 'Difficultés rencontrées',
+    html: `
+      <h2>Difficultés rencontrées &amp; solutions</h2>
+      <div class="cols">
+        <div>
+          <h3>1. Modélisation du stock</h3>
+          <p style="font-size:18px;"><strong>Premier choix</strong> : une table <code>inventaire_livre</code> séparée, liée 1:1 au livre, pour porter la quantité totale et l'historique de mouvements.</p>
+          <p style="font-size:18px;"><strong>Évolution</strong> : fusion dans l'entité <code>Livre</code> (champ <code>quantiteTotale</code>) après réalisation que le besoin métier n'exigeait pas d'historique de stock. <strong>Gain</strong> : modèle plus simple, une jointure de moins, calcul de disponibilité plus direct.</p>
+        </div>
+        <div>
+          <h3>2. Mise en place du pipeline CI/CD</h3>
+          <p style="font-size:18px;"><strong>Symptôme</strong> : plusieurs itérations pour stabiliser la chaîne — configuration des secrets, droits SSH sur la VM, gestion des images Docker, smoke tests. <strong>Aboutissement</strong> : pipeline robuste qui pousse un fix de bout en bout en moins de 5 min.</p>
+
+          <h3>3. Refactos successifs du frontend</h3>
+          <p style="font-size:18px;"><strong>Itérations</strong> : restructuration progressive de la couche services par domaine, centralisation de la gestion d'erreurs, consolidation des types entre back et front. <strong>Bénéfice</strong> : code plus lisible, moins de duplication, prêt pour des évolutions futures.</p>
+        </div>
+      </div>`,
+    notes: [
+      "Stock : 'au début table inventaire séparée, fusionnée dans Livre pour la simplicité — le besoin métier ne justifiait pas un module dédié'",
+      "Pipeline : 'la mise en place a demandé plusieurs itérations, surtout sur les secrets et la chaîne SSH' — rester vague",
+      "Refactos front : 'j'ai refactoré plusieurs fois pour assainir la couche services et la gestion d'erreurs — c'est le travail le plus invisible et le plus important'",
+      "Ne pas se présenter comme un développeur qui galère — présenter ces points comme des choix de conception revus dans le temps, ce qui est très différent"
+    ]
+  },
+  {
+    type: 'content', targetSec: 65,
+    title: "Ce que m'a apporté ce projet",
+    html: `
+      <div class="part-banner purple"><span class="part-num-inline">Partie 3 / 3</span> Bilan &amp; ouverture</div>
+      <h2>Ce que m'a apporté ce projet</h2>
+      <div class="cols">
+        <div>
+          <h3>Compétences techniques</h3>
+          <ul>
+            <li><strong>Architecture full-stack</strong> from scratch</li>
+            <li><strong>Sécurité applicative</strong> (OWASP, JWT, BCrypt)</li>
+            <li><strong>DevOps de bout en bout</strong> (CI/CD, Docker, VM, TLS)</li>
+            <li><strong>Tests à trois niveaux</strong> avec une vraie discipline</li>
+          </ul>
+          <h3>Compétences transversales</h3>
+          <ul>
+            <li>Documentation <strong>comme produit</strong></li>
+            <li>Pilotage solo d'un projet de 2 mois</li>
+            <li>Décisions d'architecture documentées</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Trois fiertés</h3>
+          <ol>
+            <li>La chaîne <strong>CI/CD</strong> qui pousse un fix en prod en 5 min</li>
+            <li>Le <strong>format d'erreur unifié</strong> back ↔ front</li>
+            <li>La <strong>séparation stricte</strong> des couches</li>
+          </ol>
+        </div>
+      </div>`,
+    notes: ['Bilan personnel sincère', 'Choisir 1-2 fiertés à développer']
+  },
+  {
+    type: 'content', targetSec: 60,
+    title: 'Évolutions identifiées',
+    html: `
+      <h2>Évolutions identifiées (post-MVP)</h2>
+      <div class="card-grid">
+        <div class="card"><div class="label">Métier</div><div class="value">Gestion individuelle des exemplaires (inventaire par copie physique)</div></div>
+        <div class="card"><div class="label">Sécurité</div><div class="value">Refresh token + workflow mot de passe oublié</div></div>
+        <div class="card"><div class="label">Métier</div><div class="value">Historique complet des emprunts côté adhérent</div></div>
+        <div class="card"><div class="label">Métier</div><div class="value">Notifications email pour retours en retard</div></div>
+        <div class="card"><div class="label">Catalogue</div><div class="value">Filtres avancés (auteur, catégorie, disponibilité)</div></div>
+      </div>`,
+    notes: [
+      'Gestion individuelle = remettre InventaireLivre par exemplaire (cf. slide Difficultés)',
+      'Refresh token + forgot password = sécurité naturelle à étendre',
+      'Le reste = features métier concrètes',
+    ]
+  },
+  {
+    type: 'content', targetSec: 60,
+    title: 'Veille technique',
+    html: `
+      <h2>Veille technique</h2>
+      <div class="cols">
+        <div>
+          <h3>Sources principales</h3>
+          <ul>
+            <li><strong>Documentation officielle</strong> Spring Boot — <code>spring.io</code></li>
+            <li><strong>Documentation officielle</strong> Vue / Nuxt — <code>vuejs.org</code> · <code>nuxt.com</code></li>
+            <li><strong>Documentation officielle</strong> Java 17 — <code>docs.oracle.com</code></li>
+            <li><strong>OWASP</strong> — Top 10 et ASVS</li>
+            <li><strong>Cours et supports ADRAR</strong></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Comment je teste</h3>
+          <ul>
+            <li><strong>Side projects</strong> sur mon portfolio — reproduction des nouveautés en conditions réelles</li>
+            <li><strong>Sandbox locale</strong> pour comparer plusieurs approches sur un même cas</li>
+          </ul>
+        </div>
+      </div>`,
+    notes: [
+      'Démarche structurée : la doc officielle d\'abord, les blogs après',
+      'OWASP a directement structuré ma slide Sécurité',
+      'Les cours ADRAR + la doc officielle = base la plus fiable pour bétonner les fondamentaux'
+    ]
+  },
+  {
+    type: 'title', targetSec: 30,
+    title: 'Merci',
+    html: `
+      <h1>Merci</h1>
+      <div class="subtitle">Place aux questions du jury</div>
+      <div class="meta" style="margin-top:40px;">
+        <strong>Démo</strong> → bibliospace.florianchague.dev<br>
+        <strong>Code source</strong> → github.com/IztochenValk/bibliospace<br>
+        <strong>API docs</strong> → /swagger-ui/index.html
+      </div>`,
+    notes: ['Sourire, prendre une respiration', 'Inviter aux questions', 'Pendant Q&A : 3 sec avant chaque réponse']
+  }
+];
+
+/* ============================================================================
+   ÉTAT
+   ============================================================================ */
+let currentIndex = 0;
+let timerRunning = false;
+let timerStartTime = null;   // ms timestamp absolu
+let timerAccumulated = 0;    // ms accumulés avant la dernière session
+let slideStartElapsed = 0;   // ms écoulés (au global) quand on est entré sur la slide actuelle
+
+/* ============================================================================
+   HELPERS
+   ============================================================================ */
+function fmt(seconds) {
+  const total = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function fmtSigned(seconds) {
+  const sign = seconds < 0 ? '−' : '+';
+  return `${sign}${fmt(Math.abs(seconds))}`;
+}
+
+function elapsedMs() {
+  if (!timerRunning) return timerAccumulated;
+  return timerAccumulated + (Date.now() - timerStartTime);
+}
+
+function targetSecAtIndex(i) {
+  // Cumul des targetSec jusqu'à la fin de la slide d'index i (inclus)
+  let sum = 0;
+  for (let k = 0; k <= i; k++) sum += SLIDES[k].targetSec;
+  return sum;
+}
+
+function targetSecBeforeIndex(i) {
+  // Cumul jusqu'au DÉBUT de la slide d'index i (i.e. la fin de i-1)
+  let sum = 0;
+  for (let k = 0; k < i; k++) sum += SLIDES[k].targetSec;
+  return sum;
+}
+
+function totalTargetSec() {
+  return targetSecAtIndex(SLIDES.length - 1);
+}
+
+/* ============================================================================
+   RENDU
+   ============================================================================ */
+function renderSlide() {
+  const slide = SLIDES[currentIndex];
+  const el = document.getElementById('slide');
+  el.className = 'slide';
+  if (slide.type === 'title') el.classList.add('title-slide');
+  else if (slide.type === 'divider') {
+    el.classList.add('divider-slide');
+    if (slide.color) el.classList.add(slide.color);
+  }
+  // Re-trigger animation
+  el.style.animation = 'none';
+  el.offsetHeight; // reflow
+  el.style.animation = '';
+  el.innerHTML = slide.html;
+
+  // Désactive le drag natif sur toutes les images de la slide courante.
+  // Belt-and-suspenders avec le CSS user-drag et le dragstart preventDefault.
+  el.querySelectorAll('img').forEach((img) => {
+    img.setAttribute('draggable', 'false');
+  });
+
+  // Footer
+  document.getElementById('footer-counter').textContent = `${currentIndex + 1} / ${SLIDES.length}`;
+  document.getElementById('footer-title').textContent = slide.title;
+  document.getElementById('deck-progress-fill').style.width =
+    `${((currentIndex + 1) / SLIDES.length) * 100}%`;
+
+  // Notes
+  const notesEl = document.getElementById('notes-list');
+  notesEl.innerHTML = (slide.notes || []).map(n => `<li>${n}</li>`).join('');
+
+  // Slide info dans timer
+  document.getElementById('timer-slide-num').textContent = currentIndex + 1;
+  document.getElementById('timer-slide-total').textContent = SLIDES.length;
+  document.getElementById('timer-slide-target').textContent = fmt(slide.targetSec);
+}
+
+function renderTimer() {
+  const ms = elapsedMs();
+  const totalSec = ms / 1000;
+  const totalEl = document.getElementById('timer-total');
+  totalEl.textContent = fmt(totalSec);
+  totalEl.classList.toggle('paused', !timerRunning && timerAccumulated > 0);
+
+  const onSlideSec = Math.max(0, totalSec - slideStartElapsed / 1000);
+  document.getElementById('timer-slide-elapsed').textContent = fmt(onSlideSec);
+
+  // Progress dans la slide courante
+  const slideTarget = SLIDES[currentIndex].targetSec;
+  const slideRatio = Math.min(1, onSlideSec / slideTarget);
+  document.getElementById('timer-progress-fill').style.width = `${slideRatio * 100}%`;
+
+  // Status global (avance/retard par rapport à la cible cumulée)
+  const expectedSec = targetSecAtIndex(currentIndex);
+  const deviationSec = totalSec - expectedSec;
+  const statusEl = document.getElementById('timer-status');
+  statusEl.classList.remove('idle', 'ontime', 'ahead', 'behind-mild', 'behind-bad');
+
+  if (!timerRunning && timerAccumulated === 0) {
+    statusEl.classList.add('idle');
+    statusEl.textContent = 'En attente — appuyez sur T';
+  } else if (Math.abs(deviationSec) <= 20) {
+    statusEl.classList.add('ontime');
+    statusEl.textContent = '✓ À l\'heure';
+  } else if (deviationSec < -20) {
+    statusEl.classList.add('ahead');
+    statusEl.textContent = `↑ En avance de ${fmt(-deviationSec)}`;
+  } else if (deviationSec <= 90) {
+    statusEl.classList.add('behind-mild');
+    statusEl.textContent = `↓ En retard de ${fmt(deviationSec)}`;
+  } else {
+    statusEl.classList.add('behind-bad');
+    statusEl.textContent = `↓↓ Retard ${fmt(deviationSec)}`;
+  }
+}
+
+/* ============================================================================
+   NAVIGATION
+   ============================================================================ */
+const SLIDE_INDEX_KEY = 'soutenance_slide_index';
+
+function persistSlideIndex(index) {
+  try {
+    localStorage.setItem(SLIDE_INDEX_KEY, String(index));
+  } catch (e) { /* ignore */ }
+}
+
+function restoreSlideIndex() {
+  try {
+    const raw = localStorage.getItem(SLIDE_INDEX_KEY);
+    if (raw === null) return 0;
+    const n = parseInt(raw, 10);
+    if (Number.isFinite(n) && n >= 0 && n < SLIDES.length) return n;
+  } catch (e) { /* ignore */ }
+  return 0;
+}
+
+function goTo(index) {
+  if (index < 0 || index >= SLIDES.length) return;
+  currentIndex = index;
+  slideStartElapsed = elapsedMs(); // marque où on en est au global
+  persistSlideIndex(index);
+  renderSlide();
+  renderTimer();
+}
+
+function next() { goTo(currentIndex + 1); }
+function prev() { goTo(currentIndex - 1); }
+function first() { goTo(0); }
+function last() { goTo(SLIDES.length - 1); }
+
+/* ============================================================================
+   TIMER
+   ============================================================================ */
+function toggleTimer() {
+  if (timerRunning) {
+    // Pause
+    timerAccumulated += Date.now() - timerStartTime;
+    timerStartTime = null;
+    timerRunning = false;
+  } else {
+    // Resume / Start
+    timerStartTime = Date.now();
+    timerRunning = true;
+  }
+  renderTimer();
+}
+
+function resetTimer() {
+  timerRunning = false;
+  timerStartTime = null;
+  timerAccumulated = 0;
+  slideStartElapsed = 0;
+  renderTimer();
+}
+
+/* ============================================================================
+   TICK
+   ============================================================================ */
+setInterval(() => {
+  if (timerRunning) renderTimer();
+}, 250);
+
+/* ============================================================================
+   UI : NOTES / HELP / FULLSCREEN
+   ============================================================================ */
+function toggleNotes() {
+  document.getElementById('notes-panel').classList.toggle('hidden');
+}
+
+function toggleHelp() {
+  document.getElementById('help-modal').classList.toggle('hidden');
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+
+/* ============================================================================
+   ZOOM MODAL — visualiser et naviguer dans une image en plein écran
+   ============================================================================ */
+const zoomModal = document.getElementById('zoom-modal');
+const zoomStage = document.getElementById('zoom-stage');
+const zoomImg = document.getElementById('zoom-img');
+const zoomScaleIndicator = document.getElementById('zoom-scale-indicator');
+const zoomFitBtn = document.getElementById('zoom-fit');
+const zoomCloseBtn = document.getElementById('zoom-close');
+
+let zoomState = { scale: 1, x: 0, y: 0, dragging: false, dragStartX: 0, dragStartY: 0, origX: 0, origY: 0 };
+
+function isZoomOpen() {
+  return !zoomModal.classList.contains('hidden');
+}
+
+function applyZoomTransform() {
+  zoomImg.style.transform = `translate(${zoomState.x}px, ${zoomState.y}px) scale(${zoomState.scale})`;
+  zoomScaleIndicator.textContent = `${Math.round(zoomState.scale * 100)}%`;
+}
+
+function fitZoom() {
+  zoomState.scale = 1;
+  zoomState.x = 0;
+  zoomState.y = 0;
+  // re-centrer l'image (utilise transform-origin 0 0 donc on doit calculer le centre)
+  const rect = zoomImg.getBoundingClientRect();
+  const stageRect = zoomStage.getBoundingClientRect();
+  zoomState.x = (stageRect.width - rect.width) / 2;
+  zoomState.y = (stageRect.height - rect.height) / 2;
+  applyZoomTransform();
+}
+
+function openZoom(src, alt) {
+  zoomImg.src = src;
+  zoomImg.alt = alt || '';
+  zoomModal.classList.remove('hidden');
+  // Attendre que l'image soit chargée pour calculer le fit
+  if (zoomImg.complete) fitZoom();
+  else zoomImg.addEventListener('load', fitZoom, { once: true });
+}
+
+function closeZoom() {
+  zoomModal.classList.add('hidden');
+  zoomImg.src = '';
+}
+
+function zoomBy(factor, originX, originY) {
+  const oldScale = zoomState.scale;
+  const newScale = Math.max(0.1, Math.min(15, oldScale * factor));
+  if (newScale === oldScale) return;
+  // Garde le point sous l'origine fixe (formule standard)
+  zoomState.x = originX - (originX - zoomState.x) * (newScale / oldScale);
+  zoomState.y = originY - (originY - zoomState.y) * (newScale / oldScale);
+  zoomState.scale = newScale;
+  applyZoomTransform();
+}
+
+// Délégation : tout <img class="zoomable"> ouvre la modal au clic
+document.addEventListener('click', (e) => {
+  const img = e.target.closest('img.zoomable');
+  if (img && !zoomModal.contains(img)) {
+    openZoom(img.src, img.alt);
+    e.stopPropagation();
+    e.preventDefault();
+  }
+});
+
+// Désactive le drag-and-drop natif des images partout dans la présentation.
+// Sans ça, le click-and-drag pour panner dans le zoom modal peut être attrapé
+// par le navigateur comme un "drag this image" (ghost preview de l'image), ce
+// qui interrompt le pan custom. Belt-and-suspenders avec pointer-events:none
+// + -webkit-user-drag:none + l'attribut draggable="false" qu'on ajoute aussi
+// dynamiquement sur les images de slides (qui sont injectées via innerHTML).
+document.addEventListener('dragstart', (e) => {
+  if (e.target && e.target.tagName === 'IMG') {
+    e.preventDefault();
+  }
+});
+
+zoomCloseBtn.addEventListener('click', (e) => { closeZoom(); e.stopPropagation(); });
+zoomFitBtn.addEventListener('click', (e) => { fitZoom(); e.stopPropagation(); });
+
+/* ============================================================================
+   CODE MODAL — pour afficher un extrait de code en plein écran
+   ----------------------------------------------------------------------------
+   Déclenché par un clic sur une .card.has-tooltip (slide Sécurité).
+   La card porte data-code-title, data-code-subtitle, data-tooltip (le code).
+   ============================================================================ */
+const codeModal = document.getElementById('code-modal');
+const codeModalBody = document.getElementById('code-modal-body');
+const codeModalTitle = document.getElementById('code-modal-title');
+const codeModalSubtitle = document.getElementById('code-modal-subtitle');
+const codeModalCloseBtn = document.getElementById('code-modal-close');
+
+function isCodeModalOpen() {
+  return !codeModal.classList.contains('hidden');
+}
+
+function openCodeModal(title, subtitle, code, lang) {
+  codeModalTitle.textContent = title || 'Extrait de code';
+  codeModalSubtitle.textContent = subtitle ? '· ' + subtitle : '';
+
+  // On vide puis on injecte un <code class="language-xxx"> que hljs colorisera.
+  // textContent sur le <code> garantit que tout caractère HTML est escapé.
+  const language = lang || 'java';
+  codeModalBody.innerHTML = '';
+  const codeEl = document.createElement('code');
+  codeEl.className = 'language-' + language;
+  codeEl.textContent = code || '';
+  codeModalBody.appendChild(codeEl);
+
+  if (typeof hljs !== 'undefined') {
+    try { hljs.highlightElement(codeEl); } catch (e) { /* ignore */ }
+  }
+
+  codeModal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCodeModal() {
+  codeModal.classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+// Délégation : on attache le listener au document principal pour qu'il
+// fonctionne sur les cards de la slide Sécurité (qui sont injectées via
+// innerHTML à chaque renderSlide()).
+document.addEventListener('click', (e) => {
+  const card = e.target.closest('.card.has-tooltip');
+  if (card) {
+    openCodeModal(
+      card.dataset.codeTitle,
+      card.dataset.codeSubtitle,
+      card.dataset.tooltip,
+      card.dataset.codeLang
+    );
+    return;
+  }
+  // Clic en dehors de la box ferme le modal
+  if (e.target === codeModal) {
+    closeCodeModal();
+  }
+});
+
+codeModalCloseBtn.addEventListener('click', (e) => {
+  closeCodeModal();
+  e.stopPropagation();
+});
+
+// Molette = zoom (origine au curseur)
+zoomStage.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+  zoomBy(factor, e.clientX, e.clientY);
+}, { passive: false });
+
+// Clic-glisser pour panner — pattern document-level listeners.
+// On évite setPointerCapture (qui a des quirks après le 1er drag sur certains
+// navigateurs, où le navigateur reprend la main pour faire du drag-image natif).
+// À la place : on enregistre les handlers move/up sur DOCUMENT à chaque drag,
+// et on les retire proprement au pointerup. preventDefault sur pointerdown
+// bloque le drag natif avant qu'il ne démarre.
+
+let dragMoveHandler = null;
+let dragUpHandler = null;
+
+function startDrag(e) {
+  // Ignore les clics sur les boutons (Réinitialiser, Fermer)
+  if (e.target.closest('button')) return;
+  // Bloque tout drag natif que le navigateur tenterait
+  e.preventDefault();
+
+  zoomState.dragging = true;
+  zoomState.dragStartX = e.clientX;
+  zoomState.dragStartY = e.clientY;
+  zoomState.origX = zoomState.x;
+  zoomState.origY = zoomState.y;
+  zoomModal.classList.add('dragging', 'no-transition');
+
+  // Handlers DOCUMENT-LEVEL : on continue à tracker même si le curseur sort
+  // de la zone .zoom-stage (sécurité contre les drags rapides).
+  dragMoveHandler = (ev) => {
+    if (!zoomState.dragging) return;
+    zoomState.x = zoomState.origX + (ev.clientX - zoomState.dragStartX);
+    zoomState.y = zoomState.origY + (ev.clientY - zoomState.dragStartY);
+    applyZoomTransform();
+  };
+  dragUpHandler = () => {
+    zoomState.dragging = false;
+    zoomModal.classList.remove('dragging', 'no-transition');
+    document.removeEventListener('pointermove', dragMoveHandler);
+    document.removeEventListener('pointerup', dragUpHandler);
+    document.removeEventListener('pointercancel', dragUpHandler);
+    dragMoveHandler = null;
+    dragUpHandler = null;
+  };
+
+  document.addEventListener('pointermove', dragMoveHandler);
+  document.addEventListener('pointerup', dragUpHandler);
+  document.addEventListener('pointercancel', dragUpHandler);
+}
+
+zoomStage.addEventListener('pointerdown', startDrag);
+// Si une mousedown classique arrive en plus (vieux navigateurs ou edge cases),
+// on bloque aussi le default pour être sûr de ne pas déclencher de drag natif.
+zoomStage.addEventListener('mousedown', (e) => {
+  if (!e.target.closest('button')) e.preventDefault();
+});
+
+/* ============================================================================
+   KEYBINDINGS
+   ============================================================================ */
+document.addEventListener('keydown', (e) => {
+  // Si le modal CODE est ouvert, Escape le ferme et on ne propage rien d'autre
+  if (isCodeModalOpen()) {
+    if (e.key === 'Escape') { closeCodeModal(); e.preventDefault(); }
+    return;
+  }
+
+  // Si la modal de zoom est ouverte, on intercepte tout pour son usage
+  if (isZoomOpen()) {
+    switch (e.key) {
+      case 'Escape':
+        closeZoom(); e.preventDefault(); return;
+      case '+': case '=':
+        zoomBy(1.2, window.innerWidth / 2, window.innerHeight / 2); e.preventDefault(); return;
+      case '-': case '_':
+        zoomBy(1 / 1.2, window.innerWidth / 2, window.innerHeight / 2); e.preventDefault(); return;
+      case '0':
+        fitZoom(); e.preventDefault(); return;
+    }
+    return; // bloque le reste des raccourcis pendant le zoom
+  }
+
+  // Ne pas intercepter si modal d'aide est ouvert (sauf pour la fermer)
+  const helpOpen = !document.getElementById('help-modal').classList.contains('hidden');
+  if (helpOpen) {
+    if (e.key === 'Escape' || e.key === '?') { toggleHelp(); e.preventDefault(); }
+    return;
+  }
+
+  switch (e.key) {
+    case 'ArrowRight':
+    case ' ':
+    case 'PageDown':
+      next(); e.preventDefault(); break;
+    case 'ArrowLeft':
+    case 'PageUp':
+      prev(); e.preventDefault(); break;
+    case 'Home':
+      first(); e.preventDefault(); break;
+    case 'End':
+      last(); e.preventDefault(); break;
+    case 't': case 'T':
+      toggleTimer(); e.preventDefault(); break;
+    case 'r': case 'R':
+      resetTimer(); e.preventDefault(); break;
+    case 'n': case 'N':
+      toggleNotes(); e.preventDefault(); break;
+    case 'f': case 'F':
+      toggleFullscreen(); e.preventDefault(); break;
+    case '?':
+      toggleHelp(); e.preventDefault(); break;
+    case 'Escape':
+      if (document.fullscreenElement) document.exitFullscreen();
+      break;
+  }
+});
+
+/* ============================================================================
+   TIMER DRAG & DROP
+   ----------------------------------------------------------------------------
+   Le panneau timer est draggable pour ne pas masquer le contenu de la slide.
+   Position persistée en localStorage entre les sessions.
+   ============================================================================ */
+const TIMER_POS_KEY = 'soutenance_timer_pos';
+
+function clampTimerPosition(left, top) {
+  const panel = document.getElementById('timer-panel');
+  const rect = panel.getBoundingClientRect();
+  const maxLeft = window.innerWidth - rect.width - 4;
+  const maxTop = window.innerHeight - rect.height - 4;
+  return {
+    left: Math.max(4, Math.min(left, maxLeft)),
+    top: Math.max(4, Math.min(top, maxTop)),
+  };
+}
+
+function setTimerPosition(left, top) {
+  const panel = document.getElementById('timer-panel');
+  const clamped = clampTimerPosition(left, top);
+  panel.style.left = clamped.left + 'px';
+  panel.style.top = clamped.top + 'px';
+  panel.style.right = 'auto';
+}
+
+function restoreTimerPosition() {
+  try {
+    const raw = localStorage.getItem(TIMER_POS_KEY);
+    if (!raw) return;
+    const { left, top } = JSON.parse(raw);
+    if (typeof left === 'number' && typeof top === 'number') {
+      setTimerPosition(left, top);
+    }
+  } catch (e) { /* ignore */ }
+}
+
+function initTimerDrag() {
+  const panel = document.getElementById('timer-panel');
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+  let dragging = false;
+
+  function onPointerMove(e) {
+    if (!dragging) return;
+    setTimerPosition(e.clientX - dragOffsetX, e.clientY - dragOffsetY);
+    e.preventDefault();
+  }
+
+  function onPointerUp(e) {
+    if (!dragging) return;
+    dragging = false;
+    panel.classList.remove('dragging');
+    document.removeEventListener('pointermove', onPointerMove);
+    document.removeEventListener('pointerup', onPointerUp);
+    document.removeEventListener('pointercancel', onPointerUp);
+    // Persister la position finale
+    try {
+      const rect = panel.getBoundingClientRect();
+      localStorage.setItem(TIMER_POS_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
+    } catch (err) { /* ignore */ }
+  }
+
+  panel.addEventListener('pointerdown', (e) => {
+    // Ignorer les clics sur des éléments interactifs (kbd, etc.)
+    if (e.target.closest('button, a, input')) return;
+    // Bouton gauche uniquement
+    if (e.button !== 0) return;
+
+    const rect = panel.getBoundingClientRect();
+    dragOffsetX = e.clientX - rect.left;
+    dragOffsetY = e.clientY - rect.top;
+    dragging = true;
+    panel.classList.add('dragging');
+    // S'assurer que le panel est positionné en left/top (pas right) AVANT le drag
+    panel.style.left = rect.left + 'px';
+    panel.style.top = rect.top + 'px';
+    panel.style.right = 'auto';
+
+    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('pointerup', onPointerUp);
+    document.addEventListener('pointercancel', onPointerUp);
+    e.preventDefault();
+  });
+
+  // Reclamper si la fenêtre est redimensionnée (sinon le panel peut sortir de l'écran)
+  window.addEventListener('resize', () => {
+    const rect = panel.getBoundingClientRect();
+    setTimerPosition(rect.left, rect.top);
+  });
+}
+
+/* ============================================================================
+   INIT
+   ============================================================================ */
+currentIndex = restoreSlideIndex();
+renderSlide();
+renderTimer();
+restoreTimerPosition();
+initTimerDrag();
+</script>
+
+</body>
+</html>
